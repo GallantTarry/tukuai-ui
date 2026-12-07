@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TuKuai-UI 官方影音组件 10 大样式全景展示与引用教学</title>
+
+    <!-- ====== 1. 引入 TuKuai-UI 核心样式与脚本 ====== -->
+    <link rel="stylesheet" href="./audio/tukuai-audio.css">
+    <script src="./audio/tukuai-audio.js"></script>
+
+    <link rel="stylesheet" href="./player/tukuai-player.css">
+    <script src="./player/tukuai-player.js"></script>
+
+    <style>
+        :root {
+            --bg-page: #09090b;
+            --text-main: #f4f4f5;
+            --text-muted: #a1a1aa;
+            --border-card: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", "PingFang SC", sans-serif;
+            padding: 40px 20px 80px;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* 顶部导航与大标题 */
+        .hero {
+            text-align: center;
+            max-width: 800px;
+            margin-bottom: 32px;
+        }
+
+        .hero h1 {
+            font-size: 36px;
+            font-weight: 800;
+            margin: 0 0 12px;
+            background: linear-gradient(135deg, #10b981 0%, #06b6d4 40%, #ec4899 80%, #f59e0b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 15px;
+            line-height: 1.6;
+            margin: 0 0 20px;
+        }
+
+        /* 快捷导航药丸按钮 */
+        .nav-pills {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .nav-pill {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-card);
+            color: #d4d4d8;
+            padding: 8px 18px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.25s ease;
+        }
+
+        .nav-pill:hover {
+            background: rgba(16, 185, 129, 0.15);
+            border-color: #10b981;
+            color: #10b981;
+            transform: translateY(-2px);
+        }
+
+        /* 大分类分界线 */
+        .category-header {
+            width: 100%;
+            max-width: 860px;
+            margin: 50px 0 24px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.12);
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+
+        .category-header h2 {
+            font-size: 24px;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .category-header span {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* 单个组件卡片容器 */
+        .showcase-item {
+            width: 100%;
+            max-width: 860px;
+            margin-bottom: 48px;
+            background: rgba(24, 24, 27, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 24px;
+            box-sizing: border-box;
+        }
+
+        .item-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .item-title {
+            font-size: 16px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .item-badge {
+            font-size: 11px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-dark { background: rgba(16, 185, 129, 0.2); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.4); }
+        .badge-light { background: rgba(236, 72, 153, 0.2); color: #ec4899; border: 1px solid rgba(236, 72, 153, 0.4); }
+        .badge-sunset { background: rgba(245, 158, 11, 0.2); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.4); }
+        .badge-ocean { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); }
+        .badge-cyberpunk { background: rgba(217, 70, 239, 0.2); color: #d946ef; border: 1px solid rgba(217, 70, 239, 0.4); }
+
+        /* 教学代码框 */
+        .code-box {
+            margin-top: 18px;
+            background: rgba(9, 9, 11, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            padding: 14px 18px;
+            position: relative;
+        }
+
+        .code-title {
+            font-size: 11px;
+            color: #71717a;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .code-box pre {
+            margin: 0;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 13px;
+            color: #38bdf8;
+            line-height: 1.5;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+
+        .code-box pre .tag { color: #f43f5e; }
+        .code-box pre .attr { color: #a78bfa; }
+        .code-box pre .val { color: #34d399; }
+    </style>
+</head>
+<body>
+
+    <!-- 顶部介绍 -->
+    <div class="hero">
+        <h1>TuKuai-UI 官方影音组件展示馆</h1>
+        <p>100% 纯原生驱动 · 零第三方依赖 · 5 大视频样式 + 5 大音频样式全量实机演示与调用指南</p>
+
+        <div class="nav-pills">
+            <a href="#video-section" class="nav-pill">🎬 5 款视频播放器样式</a>
+            <a href="#audio-section" class="nav-pill">🎵 5 款音乐播放器样式</a>
+            <a href="#cdn-guide" class="nav-pill">📦 全局 CDN 引入教程</a>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- ====== 🎬 第一板块：5 款视频播放器全量实机展示 ====== -->
+    <!-- ============================================================== -->
+    <div id="video-section" class="category-header">
+        <h2>🎬 TuKuai-Player 5 大视频播放器实机展示</h2>
+        <span>支持点击播放 · 双击全屏 · 一键截图</span>
+    </div>
+
+    <!-- 视频 1：极客暗黑 -->
+    <div class="showcase-item">
+        <div class="item-info">
+            <span class="item-title">1. 极客暗黑 (Dark Mode - 招牌翠绿蓝极光)</span>
+            <span class="item-badge badge-dark">mode="dark" (默认)</span>
+        </div>
+        <tukuai-player
+            url="media/vedios/可恶的蜥蜴.mp4"
+            title="可恶的蜥蜴 (极客版)"
+            mode="dark">
+        </tukuai-player>
+        <div class="code-box">
+            <div class="code-title"><span>💻 引用代码</span><span>HTML</span></div>
+            <pre><span class="tag">&lt;tukuai-player</span>
+    <span class="attr">url</span>=<span class="val">"media/vedios/可恶的蜥蜴.mp4"</span>
+    <span class="attr">title</span>=<span class="val">"可恶的蜥蜴 (极客版)"</span>
+    <span class="attr">mode</span>=<span class="val">"dark"</span><span class="tag">&gt;&lt;/tukuai-player&gt;</span></pre>
+        </div>
+    </div>
+
+    <!-- 视频 2：温柔幻彩 -->
+    <div class="showcase-item">
+        <div class="item-info">
+            <span class="item-title">2. 温柔幻彩 (Light Mode - 樱花粉紫甜美流光)</span>
+            <span class="item-badge badge-light">mode="light"</span>
+        </div>
+        <tukuai-player
+            url="media/vedios/可恶的蜥蜴.mp4"
+            title="可恶的蜥蜴 (温柔版)"
+            mode="light">
+        </tukuai-player>
+        <div class="code-box">
+            <div class="code-title"><span>💻 引用代码</span><span>HTML</span></div>
+            <pre><span class="tag">&lt;tukuai-player</span>
+    <span class="attr">url</span>=<span class="val">"media/vedios/可恶的蜥蜴.mp4"</span>
+    <span class="attr">title</span>=<span class="val">"可恶的蜥蜴 (温柔版)"</span>
+    <span class="attr">mode</span>=<span class="val">"light"</span><span class="tag">&gt;&lt;/tukuai-player&gt;</span></pre>
+        </div>
+    </div>
+
+    <!-- 视频 3：落日熔金 -->
+    <div class="showcase-item">
+        <div class="item-info">
+            <span class="item-title">3. 落日熔金 (Sunset Mode - 沙漠晚霞金橙暖光)</span>
+            <span class="item-badge badge-sunset">mode="sunset"</span>
+        </div>
+        <tukuai-player
+            url="media/vedios/可恶的蜥蜴.mp4"
+            title="可恶的蜥蜴 (落日版)"
+            mode="sunset">
+        </tukuai-player>
+        <div class="code-box">
+            <div class="code-title"><span>💻 引用代码</span><span>HTML</span></div>
+            <pre><span class="tag">&lt;tukuai-player</span>
+    <span class="attr">url</span>=<span class="val">"media/vedios/可恶的蜥蜴.mp4"</span>
+    <span class="attr">title</span>=<span class="val">"可恶的蜥蜴 (落日版)"</span>
+    <span class="attr">mode</span>=<span class="val">"sunset"</span><span class="tag">&gt;&lt;/tukuai-player&gt;</span></pre>
+        </div>
+    </div>
+
+    <!-- 视频 4：深海星河 -->
+    <div class="showcase-item">
+        <div class="item-info">
+            <span class="item-title">4. 深海星河 (Ocean Mode - 夜幕深蓝与电光青蓝)</span>
+            <span class="item-badge badge-ocean">mode="ocean"</span>
+        </div>
+        <tukuai-player
+            url="media/vedios/可恶的蜥蜴.mp4"
+            title="可恶的蜥蜴 (深海版)"
+            mode="ocean">
+        </tukuai-player>
+        <div class="code-box">
+            <div class="code-title"><span>💻 引用代码</span><span>HTML</span></div>
+            <pre><span class="tag">&lt;tukuai-player</span>
+    <span class="attr">url</span>=<span class="val">"media/vedios/可恶的蜥蜴.mp4"</span>
+    <span class="attr">title</span>=<span class="val">"可恶的蜥蜴 (深海版)"</span>
+    <span class="attr">mode</span>=<span class="val">"ocean"</span><span class="tag">&gt;&lt;/tukuai-player&gt;</span></pre>
+        </div>
+    </div>
+
+    <!-- 视频 5：赛博朋克 -->
+    <div class="showcase-item">
+        <div class="item-info">
+            <span class="item-title">5. 赛博朋克 (Cyberpunk Mode - 魅紫电音与荧光高燃)</span>
+            <span class="item-badge badge-cyberpunk">mode="cyberpunk"</span>
+        </div>
+        <tukuai-player
+            url="media/vedios/可恶的蜥蜴.mp4"
+            title="可恶的蜥蜴 (赛博版)"
+            mode="cyberpunk">
+        </tukuai-player>
+        <div class="code-box">
+            <div class="code-title"><span>💻 引用代码</span><span>HTML</span></div>
+            <pre><span class="tag">&lt;tukuai-player</span>
+    <span class="attr">url</span>=<span class="val">"media/vedios/可恶的蜥蜴.mp4"</span>
+    <span class="attr">title</span>=<span class="val">"可恶的蜥蜴 (赛博版)"</span>
+    <span class="attr">mode</span>=<span class="val">"cyberpunk"</span><span class="tag">&gt;&lt;/tukuai-player&gt;</span></pre>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- ====== 🎵 第二板块：5 款音乐播放器全量实机展示 ====== -->
+    <!-- ============================================================== -->
+    <div id="audio-section" class="category-header">
+        <h2>🎵 TuKuai-Audio 5 大音乐播放器实机展示</h2>
+        <span>支持点击封面播放 · 悬停垂直调音量 · 单曲循环</span>
+    </div>
+
+    <!-- 音频 1：落日暖阳 -->
+    <div class="showcase-item">
+        <div class="item-info">
+            <span class="item-title">1. 落日熔金 (Sunset Mode - 温暖晚霞 · 叙事民谣首选)</span>
+            <span class="item-badge badge-sunset">mode="sunset"</span>
+        </div>
+        <tukuai-audio
+            url="media/music/Blowin.mp3"
+            name="Blowin' in the Wind"
+            artist="Bob Dylan"
+            cover="media/music/Blowin.jpg"
+            mode="sunset"
+            loop>
+        </tukuai-audio>
+        <div class="code-box">
+            <div class="code-title"><span>💻 引用代码</span><span>HTML</span></div>
+            <pre><span class="tag">&lt;tukuai-audio</span>
+    <span class="attr">url</span>=<span class="val">"media/music/Blowin.mp3"</span>
+    <span class="attr">name</span>=<span class="val">"Blowin' in the Wind"</span>
+    <span class="attr">artist</span>=<span class="val">"Bob Dylan"</span>
+    <span class="attr">cover</span>=<span class="val">"media/music/Blowin.jpg"</span>
+    <span class="attr">mode</span>=<span class="val">"sunset"</span>
+    <span class="attr">loop</span><span class="tag">&gt;&lt;/tukuai-audio&gt;</span></pre>
+        </div>
+    </div>
+
+    <!-- 音频 2：极客暗黑 -->
+    <div class="showcase-item">
+        <div class="item-info">
+            <span class="item-title">2. 极客暗黑 (Dark Mode - 翠绿蓝霓虹流光)</span>
+            <span class="item-badge badge-dark">mode="dark" (默认)</span>
+        </div>
+        <tukuai-audio
+            url="media/music/Blowin.mp3"
+            name="Blowin' in the Wind"
+            artist="Bob Dylan"
+            cover="media/music/Blowin.jpg"
+            mode="dark">
+        </tukuai-audio>
+        <div class="code-box">
+            <div class="code-title"><span>💻 引用代码</span><span>HTML</span></div>
+            <pre><span class="tag">&lt;tukuai-audio</span>
+    <span class="attr">url</span>=<span class="val">"media/music/Blowin.mp3"</span>
+    <span class="attr">name</span>=<span class="val">"Blowin' in the Wind"</span>
+    <span class="attr">artist</span>=<span class="val">"Bob Dylan"</span>
+    <span class="attr">cover</span>=<span class="val">"media/music/Blowin.jpg"</span>
+    <span class="attr">mode</span>=<span class="val">"dark"</span><span class="tag">&gt;&lt;/tukuai-audio&gt;</span></pre>
+        </div>
+    </div>
+
+    <!-- 音频 3：温柔幻彩 -->
+    <div class="showcase-item">
+        <div class="item-info">
+            <span class="item-title">3. 温柔幻彩 (Light Mode - 樱花粉紫浅色博客)</span>
+            <span class="item-badge badge-light">mode="light"</span>
+        </div>
+        <tukuai-audio
+            url="media/music/Blowin.mp3"
+            name="Blowin' in the Wind (樱花粉)"
+            artist="Bob Dylan"
+            cover="media/music/Blowin.jpg"
+            mode="light">
+        </tukuai-audio>
+        <div class="code-box">
+            <div class="code-title"><span>💻 引用代码</span><span>HTML</span></div>
+            <pre><span class="tag">&lt;tukuai-audio</span>
+    <span class="attr">url</span>=<span class="val">"media/music/Blowin.mp3"</span>
+    <span class="attr">name</span>=<span class="val">"Blowin' in the Wind (樱花粉)"</span>
+    <span class="attr">artist</span>=<span class="val">"Bob Dylan"</span>
+    <span class="attr">cover</span>=<span class="val">"media/music/Blowin.jpg"</span>
+    <span class="attr">mode</span>=<span class="val">"light"</span><span class="tag">&gt;&lt;/tukuai-audio&gt;</span></pre>
+        </div>
+    </div>
+
+    <!-- 音频 4：深海星河 -->
+    <div class="showcase-item">
+        <div class="item-info">
+            <span class="item-title">4. 深海星河 (Ocean Mode - 电光青蓝 · 空灵纯音)</span>
+            <span class="item-badge badge-ocean">mode="ocean"</span>
+        </div>
+        <tukuai-audio
+            url="media/music/Blowin.mp3"
+            name="Blowin' in the Wind (深海版)"
+            artist="Bob Dylan"
+            cover="media/music/Blowin.jpg"
+            mode="ocean">
+        </tukuai-audio>
+        <div class="code-box">
+            <div class="code-title"><span>💻 引用代码</span><span>HTML</span></div>
+            <pre><span class="tag">&lt;tukuai-audio</span>
+    <span class="attr">url</span>=<span class="val">"media/music/Blowin.mp3"</span>
+    <span class="attr">name</span>=<span class="val">"Blowin' in the Wind (深海版)"</span>
+    <span class="attr">artist</span>=<span class="val">"Bob Dylan"</span>
+    <span class="attr">cover</span>=<span class="val">"media/music/Blowin.jpg"</span>
+    <span class="attr">mode</span>=<span class="val">"ocean"</span><span class="tag">&gt;&lt;/tukuai-audio&gt;</span></pre>
+        </div>
+    </div>
+
+    <!-- 音频 5：赛博朋克 -->
+    <div class="showcase-item">
+        <div class="item-info">
+            <span class="item-title">5. 赛博朋克 (Cyberpunk Mode - 魅影紫罗兰 · 电音潮流)</span>
+            <span class="item-badge badge-cyberpunk">mode="cyberpunk"</span>
+        </div>
+        <tukuai-audio
+            url="media/music/Blowin.mp3"
+            name="Blowin' in the Wind (赛博版)"
+            artist="Bob Dylan"
+            cover="media/music/Blowin.jpg"
+            mode="cyberpunk">
+        </tukuai-audio>
+        <div class="code-box">
+            <div class="code-title"><span>💻 引用代码</span><span>HTML</span></div>
+            <pre><span class="tag">&lt;tukuai-audio</span>
+    <span class="attr">url</span>=<span class="val">"media/music/Blowin.mp3"</span>
+    <span class="attr">name</span>=<span class="val">"Blowin' in the Wind (赛博版)"</span>
+    <span class="attr">artist</span>=<span class="val">"Bob Dylan"</span>
+    <span class="attr">cover</span>=<span class="val">"media/music/Blowin.jpg"</span>
+    <span class="attr">mode</span>=<span class="val">"cyberpunk"</span><span class="tag">&gt;&lt;/tukuai-audio&gt;</span></pre>
+        </div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- ====== 📦 第三板块：全局极速 CDN 引入教学 ====== -->
+    <!-- ============================================================== -->
+    <div id="cdn-guide" class="category-header">
+        <h2>📦 全局极速 CDN 引入指南 (免下载 · 即插即用)</h2>
+        <span>只需复制一行代码粘贴到你的网页中，无需下载任何 CSS 或 JS 即可使用</span>
+    </div>
+
+    <div class="showcase-item">
+        <div class="item-title" style="margin-bottom: 12px; font-weight: 700;">🌟 方式一：【终极推荐】单文件一行极速引入（免 CSS、内联全量音视频组件与 5 款流光样式）</div>
+        <div class="code-box" style="margin-top: 0;">
+            <div class="code-title"><span>HTML (在网页任何地方粘贴一行即可)</span></div>
+            <pre><span class="tag">&lt;!-- 🌟 极速 CDN 单文件全量引入 (包含音频 + 视频 + 5套全量主题样式，零下载) --&gt;</span>
+<span class="tag">&lt;script</span> <span class="attr">src</span>=<span class="val">"https://cdn.jsdelivr.net/gh/GallantTarry/TuKuai-UI@main/tukuai-ui.min.js"</span><span class="tag">&gt;&lt;/script&gt;</span></pre>
+        </div>
+    </div>
+
+    <div class="showcase-item">
+        <div class="item-title" style="margin-bottom: 12px; font-weight: 700;">📦 方式二：按需模块化引入（如果您只需要音频或只需要视频）</div>
+        <div class="code-box" style="margin-top: 0;">
+            <div class="code-title"><span>HTML</span></div>
+            <pre><span class="tag">&lt;!-- 🎵 仅引入音频播放器 (TuKuai-Audio) --&gt;</span>
+<span class="tag">&lt;link</span> <span class="attr">rel</span>=<span class="val">"stylesheet"</span> <span class="attr">href</span>=<span class="val">"https://cdn.jsdelivr.net/gh/GallantTarry/TuKuai-UI@main/audio/tukuai-audio.min.css"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;script</span> <span class="attr">src</span>=<span class="val">"https://cdn.jsdelivr.net/gh/GallantTarry/TuKuai-UI@main/audio/tukuai-audio.min.js"</span><span class="tag">&gt;&lt;/script&gt;</span>
+
+<span class="tag">&lt;!-- 🎬 仅引入视频播放器 (TuKuai-Player) --&gt;</span>
+<span class="tag">&lt;link</span> <span class="attr">rel</span>=<span class="val">"stylesheet"</span> <span class="attr">href</span>=<span class="val">"https://cdn.jsdelivr.net/gh/GallantTarry/TuKuai-UI@main/player/tukuai-player.min.css"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;script</span> <span class="attr">src</span>=<span class="val">"https://cdn.jsdelivr.net/gh/GallantTarry/TuKuai-UI@main/player/tukuai-player.min.js"</span><span class="tag">&gt;&lt;/script&gt;</span></pre>
+        </div>
+    </div>
+
+</body>
+</html>
+
+
+

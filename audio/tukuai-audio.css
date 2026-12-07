@@ -1,0 +1,475 @@
+/* ========================================================================== */
+/* ====== 🎵 TuKuai-UI 纯原生重制版：100% 像素级复刻 GallantTarry APlayer 交互 ====== */
+/* ========================================================================== */
+
+tukuai-audio {
+    display: block;
+    margin: 28px auto;
+    max-width: 720px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* 1. 极客暗黑模式 (默认 - 翠绿蓝流光) */
+tukuai-audio,
+tukuai-audio[mode="dark"] {
+    --tk-bg: linear-gradient(135deg, rgba(24, 24, 27, 0.78) 0%, rgba(18, 18, 22, 0.88) 100%);
+    --tk-border: rgba(16, 185, 129, 0.25);
+    --tk-hover-border: rgba(16, 185, 129, 0.45);
+    --tk-title: #f4f4f5;
+    --tk-artist: #a1a1aa;
+    --tk-theme: #10b981;
+    --tk-bar-bg: rgba(255, 255, 255, 0.1);
+    --tk-loaded: rgba(16, 185, 129, 0.2);
+    --tk-played: linear-gradient(90deg, #10b981, #06b6d4, #3b82f6);
+    --tk-thumb: #10b981;
+    --tk-glow: rgba(16, 185, 129, 0.14);
+    --tk-btn-hover: linear-gradient(135deg, #10b981, #3b82f6);
+    --tk-icon: #d4d4d8;
+    --tk-icon-hover: #10b981;
+    --tk-volume-vertical: linear-gradient(180deg, #3b82f6, #10b981);
+}
+
+/* 2. 温柔幻彩白昼模式 (樱花粉紫渐变) */
+tukuai-audio[mode="light"] {
+    --tk-bg: linear-gradient(135deg, rgba(255, 245, 250, 0.85) 0%, rgba(243, 238, 255, 0.85) 50%, rgba(240, 253, 250, 0.85) 100%);
+    --tk-border: rgba(244, 114, 182, 0.35);
+    --tk-hover-border: rgba(236, 72, 153, 0.55);
+    --tk-title: #2e1065;
+    --tk-artist: #7e6f9a;
+    --tk-theme: #ec4899;
+    --tk-bar-bg: rgba(236, 72, 153, 0.15);
+    --tk-loaded: rgba(167, 139, 250, 0.28);
+    --tk-played: linear-gradient(90deg, #ec4899, #8b5cf6, #06b6d4);
+    --tk-thumb: #ec4899;
+    --tk-glow: rgba(236, 72, 153, 0.18);
+    --tk-btn-hover: linear-gradient(135deg, #ec4899, #8b5cf6, #06b6d4);
+    --tk-icon: #6d597a;
+    --tk-icon-hover: #ec4899;
+    --tk-volume-vertical: linear-gradient(180deg, #ec4899, #8b5cf6);
+}
+
+/* 3. 落日熔金暖阳模式 (沙漠晚霞) */
+tukuai-audio[mode="sunset"] {
+    --tk-bg: linear-gradient(135deg, rgba(34, 23, 16, 0.88) 0%, rgba(24, 16, 12, 0.94) 100%);
+    --tk-border: rgba(245, 158, 11, 0.3);
+    --tk-hover-border: rgba(245, 158, 11, 0.55);
+    --tk-title: #fef3c7;
+    --tk-artist: #d97706;
+    --tk-theme: #f59e0b;
+    --tk-bar-bg: rgba(245, 158, 11, 0.15);
+    --tk-loaded: rgba(245, 158, 11, 0.25);
+    --tk-played: linear-gradient(90deg, #f59e0b, #ea580c, #e11d48);
+    --tk-thumb: #f59e0b;
+    --tk-glow: rgba(245, 158, 11, 0.18);
+    --tk-btn-hover: linear-gradient(135deg, #f59e0b, #ea580c);
+    --tk-icon: #fde68a;
+    --tk-icon-hover: #f59e0b;
+    --tk-volume-vertical: linear-gradient(180deg, #ea580c, #f59e0b);
+}
+
+/* 4. 深海星河模式 (电光青蓝) */
+tukuai-audio[mode="ocean"] {
+    --tk-bg: linear-gradient(135deg, rgba(14, 25, 42, 0.88) 0%, rgba(9, 16, 28, 0.94) 100%);
+    --tk-border: rgba(56, 189, 248, 0.3);
+    --tk-hover-border: rgba(56, 189, 248, 0.55);
+    --tk-title: #f0f9ff;
+    --tk-artist: #7dd3fc;
+    --tk-theme: #0284c7;
+    --tk-bar-bg: rgba(56, 189, 248, 0.15);
+    --tk-loaded: rgba(56, 189, 248, 0.25);
+    --tk-played: linear-gradient(90deg, #38bdf8, #0ea5e9, #6366f1);
+    --tk-thumb: #0284c7;
+    --tk-glow: rgba(2, 132, 199, 0.18);
+    --tk-btn-hover: linear-gradient(135deg, #38bdf8, #0ea5e9);
+    --tk-icon: #bae6fd;
+    --tk-icon-hover: #38bdf8;
+    --tk-volume-vertical: linear-gradient(180deg, #38bdf8, #0284c7);
+}
+
+/* 5. 赛博朋克模式 (魅紫电音) */
+tukuai-audio[mode="cyberpunk"] {
+    --tk-bg: linear-gradient(135deg, rgba(28, 12, 44, 0.9) 0%, rgba(16, 6, 26, 0.95) 100%);
+    --tk-border: rgba(217, 70, 239, 0.35);
+    --tk-hover-border: rgba(217, 70, 239, 0.6);
+    --tk-title: #fdf4ff;
+    --tk-artist: #f0abfc;
+    --tk-theme: #d946ef;
+    --tk-bar-bg: rgba(217, 70, 239, 0.18);
+    --tk-loaded: rgba(217, 70, 239, 0.28);
+    --tk-played: linear-gradient(90deg, #d946ef, #8b5cf6, #06b6d4);
+    --tk-thumb: #d946ef;
+    --tk-glow: rgba(217, 70, 239, 0.22);
+    --tk-btn-hover: linear-gradient(135deg, #d946ef, #8b5cf6);
+    --tk-icon: #f5d0fe;
+    --tk-icon-hover: #d946ef;
+    --tk-volume-vertical: linear-gradient(180deg, #8b5cf6, #d946ef);
+}
+
+/* ====== 外层毛玻璃大卡片 ====== */
+.tk-player {
+    position: relative;
+    background: var(--tk-bg);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border: 1px solid var(--tk-border);
+    border-radius: 18px;
+    padding: 4px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 20px var(--tk-glow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+    display: flex;
+    align-items: center;
+}
+
+.tk-player:hover {
+    transform: translateY(-2px);
+    border-color: var(--tk-hover-border);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65), 0 0 28px var(--tk-glow), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* ====== 左侧封面与原版 APlayer 缩放按钮 ====== */
+.tk-pic-box {
+    position: relative;
+    width: 70px;
+    height: 70px;
+    margin: 10px 12px;
+    border-radius: 14px;
+    flex-shrink: 0;
+    overflow: hidden;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+    cursor: pointer;
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.tk-player:hover .tk-pic-box {
+    transform: scale(1.03);
+}
+
+.tk-pic {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* ====== 🎯 播放按钮完整无裁切呈现 (彻底修复渐变平铺溢出与空心缝隙) ====== */
+.tk-play-btn {
+    position: absolute;
+    box-sizing: border-box !important;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.9);
+    background: rgba(9, 9, 11, 0.55);
+    background-origin: border-box !important;
+    background-clip: border-box !important;
+    background-repeat: no-repeat !important;
+    background-size: 100% 100% !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #ffffff;
+    padding: 0;
+    outline: none;
+    opacity: 0.9;
+    /* 像素级精确平滑过渡 */
+    transition: top 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+                left 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+                width 0.32s ease,
+                height 0.32s ease,
+                transform 0.25s ease,
+                background 0.25s ease,
+                border-color 0.25s ease,
+                box-shadow 0.25s ease;
+}
+
+/* 暂停时：居中完整展示，30px 饱满大圆钮 */
+.tk-pic-box.paused .tk-play-btn {
+    top: 20px;
+    left: 20px;
+    width: 30px;
+    height: 30px;
+    transform: scale(1);
+}
+
+.tk-pic-box.paused:hover .tk-play-btn {
+    opacity: 1;
+    background: var(--tk-btn-hover);
+    background-origin: border-box !important;
+    background-clip: border-box !important;
+    background-repeat: no-repeat !important;
+    background-size: 100% 100% !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.95);
+    transform: scale(1.15);
+    box-shadow: 0 0 16px var(--tk-theme);
+}
+
+/* 播放中时：缩小至 20px，平滑退至右下角安全区 (留出 6px 呼吸边距，彻底不被圆角遮挡) */
+.tk-pic-box.playing .tk-play-btn {
+    top: 44px;
+    left: 44px;
+    width: 20px;
+    height: 20px;
+    border-width: 1.2px;
+    transform: scale(1);
+}
+
+.tk-pic-box.playing:hover .tk-play-btn {
+    opacity: 1;
+    background: var(--tk-btn-hover);
+    background-origin: border-box !important;
+    background-clip: border-box !important;
+    background-repeat: no-repeat !important;
+    background-size: 100% 100% !important;
+    border: 1.2px solid rgba(255, 255, 255, 0.95);
+    transform: scale(1.15);
+    box-shadow: 0 0 12px var(--tk-theme);
+}
+
+/* SVG 图标完整饱满展示 */
+.tk-play-btn svg {
+    fill: currentColor;
+    display: block;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+    overflow: visible;
+}
+
+/* 暂停时：大圆角三角，尺寸提升至 15px，视觉重心微调对齐 (+1px) */
+.tk-pic-box.paused .tk-play-btn svg {
+    width: 15px;
+    height: 15px;
+    margin-left: 1px;
+}
+
+/* 播放中时：双圆角柱形，尺寸 10px，完美正中居中 */
+.tk-pic-box.playing .tk-play-btn svg {
+    width: 10px;
+    height: 10px;
+    margin: 0;
+}
+
+/* ====== 右侧信息排版 ====== */
+.tk-info {
+    flex: 1;
+    height: auto;
+    padding: 8px 18px 8px 4px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.tk-music-meta {
+    display: flex;
+    align-items: baseline;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tk-title {
+    color: var(--tk-title);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+}
+
+.tk-artist {
+    color: var(--tk-artist);
+    font-size: 13px;
+    margin-left: 6px;
+}
+
+/* 控制栏：进度条、时间、音量、循环 */
+.tk-controller {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* 进度条包装器与胶囊条 */
+.tk-bar-wrap {
+    flex: 1;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    position: relative;
+}
+
+.tk-bar {
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--tk-bar-bg);
+    position: relative;
+    overflow: visible;
+}
+
+.tk-loaded {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: var(--tk-loaded);
+    transition: width 0.2s ease;
+}
+
+.tk-played {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: var(--tk-played);
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+    z-index: 2;
+}
+
+/* 进度条发光小滑块 */
+.tk-thumb {
+    width: 14px;
+    height: 14px;
+    background: var(--tk-thumb);
+    border: 2px solid #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--tk-theme);
+    position: absolute;
+    right: -7px;
+    top: 50%;
+    transform: translateY(-50%);
+    transition: transform 0.2s ease;
+    cursor: pointer;
+}
+
+.tk-bar-wrap:hover .tk-thumb {
+    transform: translateY(-50%) scale(1.25);
+}
+
+/* 播放时间 */
+.tk-time {
+    color: var(--tk-artist);
+    font-size: 12px;
+    font-family: 'Inter', monospace;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* ====== 音量控制与循环按钮 ====== */
+.tk-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tk-btn-icon {
+    background: transparent;
+    border: none;
+    outline: none;
+    cursor: pointer;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--tk-icon);
+    opacity: 0.75;
+    transition: all 0.2s ease;
+}
+
+.tk-btn-icon svg {
+    width: 17px;
+    height: 17px;
+    fill: currentColor;
+    transition: fill 0.2s ease, transform 0.2s ease;
+}
+
+.tk-btn-icon:hover {
+    opacity: 1;
+    transform: scale(1.12);
+    color: var(--tk-icon-hover);
+}
+
+/* 循环激活态高亮 */
+.tk-loop-btn.active {
+    opacity: 1;
+    color: var(--tk-theme);
+    filter: drop-shadow(0 0 6px var(--tk-theme));
+}
+
+/* ====== 🎯 纵向浮出式 APlayer 音量调节条 ====== */
+.tk-volume-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 6px;
+}
+
+.tk-volume-bar-wrap {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 32px;
+    height: 0;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: height 0.22s ease-in-out, opacity 0.22s ease-in-out;
+    z-index: 100;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    padding-bottom: 8px;
+    box-sizing: content-box;
+}
+
+/* 🎯 关键无缝防脱手桥接层：向下延伸 20px 覆盖按钮，彻底防止鼠标向上移入音量槽时脱手断开 */
+.tk-volume-bar-wrap::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: -10px;
+    right: -10px;
+    height: 20px;
+    background: transparent;
+    pointer-events: auto;
+}
+
+.tk-volume-wrap:hover .tk-volume-bar-wrap,
+.tk-volume-bar-wrap.active {
+    height: 52px;
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.tk-volume-bar {
+    position: relative;
+    width: 6px;
+    height: 44px;
+    border-radius: 999px;
+    background: var(--tk-bar-bg);
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.tk-volume-fill {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 80%;
+    border-radius: 999px;
+    background: var(--tk-volume-vertical);
+    transition: height 0.08s ease;
+}
