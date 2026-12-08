@@ -21,8 +21,6 @@
             --pg-accent: #10b981;
             --pg-accent-grad: linear-gradient(135deg, #10b981, #06b6d4, #3b82f6);
             --pg-glow: rgba(16, 185, 129, 0.24);
-            --pg-input-bg: rgba(9, 11, 15, 0.72);
-            --pg-code-bg: #0b0d12;
         }
 
         [data-theme="light"] {
@@ -40,8 +38,6 @@
             --pg-accent: #ec4899;
             --pg-accent-grad: linear-gradient(135deg, #ec4899, #8b5cf6, #06b6d4);
             --pg-glow: rgba(236, 72, 153, 0.22);
-            --pg-input-bg: rgba(255, 255, 255, 0.92);
-            --pg-code-bg: #1e1333;
         }
 
         [data-theme="sunset"] {
@@ -59,8 +55,6 @@
             --pg-accent: #f59e0b;
             --pg-accent-grad: linear-gradient(135deg, #f59e0b, #ea580c, #e11d48);
             --pg-glow: rgba(245, 158, 11, 0.24);
-            --pg-input-bg: rgba(16, 10, 7, 0.78);
-            --pg-code-bg: #110a07;
         }
 
         [data-theme="ocean"] {
@@ -78,8 +72,6 @@
             --pg-accent: #38bdf8;
             --pg-accent-grad: linear-gradient(135deg, #38bdf8, #0ea5e9, #6366f1);
             --pg-glow: rgba(56, 189, 248, 0.26);
-            --pg-input-bg: rgba(7, 13, 24, 0.8);
-            --pg-code-bg: #060b14;
         }
 
         [data-theme="cyberpunk"] {
@@ -97,8 +89,6 @@
             --pg-accent: #d946ef;
             --pg-accent-grad: linear-gradient(135deg, #d946ef, #8b5cf6, #06b6d4);
             --pg-glow: rgba(217, 70, 239, 0.28);
-            --pg-input-bg: rgba(12, 5, 20, 0.82);
-            --pg-code-bg: #0c0414;
         }
 
         * {
@@ -139,7 +129,7 @@
         }
 
         .nav-inner {
-            max-width: 1040px;
+            max-width: 980px;
             margin: 0 auto;
             padding: 12px 24px;
             display: flex;
@@ -180,7 +170,6 @@
             display: flex;
             align-items: center;
             gap: 8px;
-            flex-wrap: wrap;
         }
 
         .nav-link {
@@ -248,15 +237,15 @@
 
         /* Main Container */
         main {
-            max-width: 1040px;
+            max-width: 980px;
             margin: 0 auto;
-            padding: 64px 24px 96px;
+            padding: 64px 24px 88px;
         }
 
         /* Hero */
         .hero {
             text-align: center;
-            margin-bottom: 56px;
+            margin-bottom: 52px;
         }
 
         .hero-pill {
@@ -275,9 +264,9 @@
         }
 
         .hero h1 {
-            font-size: clamp(2.1rem, 5vw, 3.5rem);
+            font-size: clamp(2.1rem, 5vw, 3.4rem);
             font-weight: 800;
-            line-height: 1.12;
+            line-height: 1.14;
             letter-spacing: -0.025em;
             margin-bottom: 16px;
         }
@@ -290,10 +279,10 @@
         }
 
         .hero-desc {
-            max-width: 620px;
-            margin: 0 auto 32px;
+            max-width: 600px;
+            margin: 0 auto 30px;
             color: var(--pg-muted);
-            font-size: 16px;
+            font-size: 15.5px;
         }
 
         /* Theme Dock */
@@ -351,7 +340,7 @@
         .swatch-ocean { background: linear-gradient(135deg, #38bdf8, #6366f1); }
         .swatch-cyberpunk { background: linear-gradient(135deg, #d946ef, #06b6d4); }
 
-        /* Showcase Sections */
+        /* Showcase Cards */
         .card {
             margin-bottom: 36px;
             padding: 28px;
@@ -405,7 +394,7 @@
             margin-top: 6px;
             font-size: 13.5px;
             color: var(--pg-muted);
-            max-width: 680px;
+            max-width: 660px;
         }
 
         .action-btn {
@@ -438,22 +427,19 @@
 
         /* Stage Container */
         .stage {
-            padding: 20px 22px;
+            padding: 24px 22px;
             border-radius: 18px;
             background: var(--pg-stage);
             border: 1px solid var(--pg-border-subtle);
         }
 
-        .stage tukuai-audio {
-            margin: 6px auto;
-        }
-
+        .stage tukuai-audio,
         .stage tukuai-player {
-            margin: 6px auto;
+            margin: 4px auto;
         }
 
         .video-status {
-            min-height: 240px;
+            min-height: 260px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -478,194 +464,9 @@
             to { transform: rotate(360deg); }
         }
 
-        /* Playground */
-        .seg-tabs {
-            display: inline-flex;
-            padding: 4px;
-            border-radius: 12px;
-            background: var(--pg-stage);
-            border: 1px solid var(--pg-border-subtle);
-            gap: 4px;
-        }
-
-        .seg-btn {
-            border: none;
-            background: transparent;
-            color: var(--pg-muted);
-            font-size: 13px;
-            font-weight: 600;
-            padding: 7px 14px;
-            border-radius: 9px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .seg-btn.active {
-            background: var(--pg-accent-grad);
-            color: #ffffff;
-            box-shadow: 0 4px 14px var(--pg-glow);
-        }
-
-        .pg-grid {
-            display: grid;
-            grid-template-columns: 1fr 1.15fr;
-            gap: 24px;
-            align-items: start;
-        }
-
-        .form-col {
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-        }
-
-        .field {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .field label {
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--pg-muted);
-            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-        }
-
-        .field input[type="text"],
-        .field select {
-            width: 100%;
-            padding: 10px 12px;
-            border-radius: 11px;
-            border: 1px solid var(--pg-border-subtle);
-            background: var(--pg-input-bg);
-            color: var(--pg-text);
-            font-size: 13px;
-            outline: none;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .field input[type="text"]:focus,
-        .field select:focus {
-            border-color: var(--pg-accent);
-            box-shadow: 0 0 0 3px var(--pg-glow);
-        }
-
-        .check-row {
-            display: flex;
-            gap: 18px;
-            padding-top: 4px;
-        }
-
-        .check-label {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 13px;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-            color: var(--pg-text);
-            cursor: pointer;
-        }
-
-        .check-label input {
-            width: 15px;
-            height: 15px;
-            accent-color: var(--pg-accent);
-            cursor: pointer;
-        }
-
-        /* Code Cards */
-        .code-col {
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-        }
-
-        .code-card {
-            border-radius: 16px;
-            background: var(--pg-code-bg);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            overflow: hidden;
-        }
-
-        .code-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 10px 14px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-            font-size: 12px;
-            color: #a1a1aa;
-        }
-
-        .dots {
-            display: flex;
-            gap: 6px;
-        }
-
-        .dots span {
-            width: 9px;
-            height: 9px;
-            border-radius: 50%;
-        }
-
-        .dots span:nth-child(1) { background: #ef4444; }
-        .dots span:nth-child(2) { background: #f59e0b; }
-        .dots span:nth-child(3) { background: #10b981; }
-
-        .copy-btn {
-            padding: 4px 11px;
-            border-radius: 8px;
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            background: rgba(255, 255, 255, 0.06);
-            color: #f4f4f5;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .copy-btn:hover {
-            background: var(--pg-accent);
-            border-color: var(--pg-accent);
-            color: #ffffff;
-        }
-
-        pre {
-            padding: 16px;
-            overflow-x: auto;
-            font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
-            font-size: 12.5px;
-            line-height: 1.65;
-            color: #e4e4e7;
-        }
-
-        /* 5-Theme Gallery Stage (Ideal for README Hero Banner) */
-        .gallery-stage {
-            padding: 28px 24px;
-            border-radius: 20px;
-            background:
-                    radial-gradient(circle at 18% 15%, rgba(16, 185, 129, 0.18), transparent 46%),
-                    radial-gradient(circle at 82% 85%, rgba(217, 70, 239, 0.18), transparent 46%),
-                    #0b0d12;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-        }
-
-        .gallery-stage tukuai-audio {
-            margin: 14px auto;
-        }
-
-        .gallery-caption {
-            text-align: center;
-            margin-top: 14px;
-            font-size: 12px;
-            color: #9ca3af;
-            letter-spacing: 0.4px;
-        }
-
         footer {
             text-align: center;
-            margin-top: 24px;
+            margin-top: 20px;
             font-size: 13px;
             color: var(--pg-muted);
         }
@@ -673,6 +474,10 @@
         footer a {
             color: var(--pg-accent);
             text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
         }
 
         .toast {
@@ -699,15 +504,15 @@
             transform: translateX(-50%) translateY(0);
         }
 
-        @media (max-width: 820px) {
-            .pg-grid {
-                grid-template-columns: 1fr;
+        @media (max-width: 768px) {
+            main {
+                padding: 44px 16px 72px;
             }
             .card {
                 padding: 20px 16px;
             }
             .stage {
-                padding: 14px 12px;
+                padding: 14px 10px;
             }
             .nav-link {
                 display: none;
@@ -727,15 +532,13 @@
         <div class="nav-right">
             <a class="nav-link" href="#audio-demo" data-i18n="navAudio">Audio</a>
             <a class="nav-link" href="#video-demo" data-i18n="navVideo">Video</a>
-            <a class="nav-link" href="#playground" data-i18n="navPlayground">Playground</a>
-            <a class="nav-link" href="#gallery" data-i18n="navThemes">Themes</a>
 
             <div class="lang-switch" role="group" aria-label="Language switcher">
                 <button class="lang-btn active" data-lang="en" type="button">EN</button>
                 <button class="lang-btn" data-lang="zh" type="button">中文</button>
             </div>
 
-            <a class="github-btn" href="https://github.com/GallantTarry" target="_blank" rel="noopener">GitHub</a>
+            <a class="github-btn" href="https://github.com/GallantTarry/tukuai-ui" target="_blank" rel="noopener">GitHub</a>
         </div>
     </div>
 </nav>
@@ -749,7 +552,7 @@
             <span data-i18n="heroTitle">Glassmorphic Media Components</span>
         </h1>
         <p class="hero-desc" data-i18n="heroDesc">
-            Drop in a single script to embed frosted-glass Audio & Video Web Components in any website or Markdown blog. Switch palettes below to preview all 5 built-in themes.
+            Drop in a single script to embed frosted-glass Audio & Video Web Components anywhere. Switch palettes below to preview all 5 built-in themes live.
         </p>
 
         <div class="theme-dock" id="themeDock">
@@ -801,7 +604,7 @@
                     <code class="tag-chip" data-tag="tukuai-player"></code>
                 </div>
                 <p class="card-desc" data-i18n="videoSub">
-                    Features ambient neon bottom glow, 2.5s auto-hiding controls, and one-click Canvas PNG frame capture. Uses a locally generated 720p clip so playback and screenshots work with zero CORS issues.
+                    Features ambient neon bottom glow, 2.5s auto-hiding controls, and one-click Canvas PNG frame capture. Runs a locally generated 720p clip for CORS-free playback and screenshots.
                 </p>
             </div>
             <div>
@@ -818,104 +621,10 @@
         </div>
     </section>
 
-    <!-- Playground -->
-    <section class="card" id="playground">
-        <div class="card-head">
-            <div>
-                <h2 class="card-title" data-i18n="pgTitle">Playground & Code Generator</h2>
-                <p class="card-desc" data-i18n="pgSub">
-                    Customize attributes in real time and copy ready-to-use CDN & HTML snippets.
-                </p>
-            </div>
-            <div class="seg-tabs">
-                <button class="seg-btn active" data-comp="audio" type="button" data-i18n="tabAudio">Audio Player</button>
-                <button class="seg-btn" data-comp="player" type="button" data-i18n="tabVideo">Video Player</button>
-            </div>
-        </div>
-
-        <div class="pg-grid">
-            <div class="form-col">
-                <div class="field">
-                    <label for="cfgMode">mode</label>
-                    <select id="cfgMode">
-                        <option value="dark">dark (default)</option>
-                        <option value="light">light</option>
-                        <option value="sunset">sunset</option>
-                        <option value="ocean">ocean</option>
-                        <option value="cyberpunk">cyberpunk</option>
-                    </select>
-                </div>
-
-                <div class="field">
-                    <label for="cfgTitle" id="lblTitle">name</label>
-                    <input type="text" id="cfgTitle" value="Ambient Glass Chords" />
-                </div>
-
-                <div class="field" id="fieldArtist">
-                    <label for="cfgArtist">artist</label>
-                    <input type="text" id="cfgArtist" value="TuKuai-UI Synth Demo" />
-                </div>
-
-                <div class="field">
-                    <label for="cfgUrl">url</label>
-                    <input type="text" id="cfgUrl" value="https://example.com/music.mp3" />
-                </div>
-
-                <div class="field">
-                    <label for="cfgCover" id="lblCover">cover</label>
-                    <input type="text" id="cfgCover" value="https://example.com/cover.jpg" />
-                </div>
-
-                <div class="check-row">
-                    <label class="check-label">
-                        <input type="checkbox" id="cfgLoop" checked />
-                        <span>loop</span>
-                    </label>
-                    <label class="check-label" id="fieldAutoplay" style="display:none;">
-                        <input type="checkbox" id="cfgAutoplay" />
-                        <span>autoplay</span>
-                    </label>
-                </div>
-            </div>
-
-            <div class="code-col">
-                <div class="code-card">
-                    <div class="code-bar">
-                        <div class="dots"><span></span><span></span><span></span></div>
-                        <span>CDN Script</span>
-                        <button class="copy-btn" data-copy="cdnCode" type="button" data-i18n="copy">Copy</button>
-                    </div>
-                    <pre id="cdnCode"></pre>
-                </div>
-
-                <div class="code-card">
-                    <div class="code-bar">
-                        <div class="dots"><span></span><span></span><span></span></div>
-                        <span>HTML Tag</span>
-                        <button class="copy-btn" data-copy="htmlCode" type="button" data-i18n="copy">Copy</button>
-                    </div>
-                    <pre id="htmlCode"></pre>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- 5-Theme Gallery -->
-    <section class="card" id="gallery">
-        <div class="card-head">
-            <div>
-                <h2 class="card-title" data-i18n="galleryTitle">All 5 Built-in Themes</h2>
-                <p class="card-desc" data-i18n="gallerySub">
-                    Every player below is interactive and playable — also cleanly framed for capturing your README hero banner.
-                </p>
-            </div>
-        </div>
-
-        <div class="gallery-stage" id="galleryStage"></div>
-    </section>
-
     <footer>
-        MIT License © 2026 <a href="https://github.com/GallantTarry" target="_blank" rel="noopener">GallantTarry (TuKuai)</a> · TuKuai-UI v1.0.0
+        MIT License © 2026
+        <a href="https://github.com/GallantTarry/tukuai-ui" target="_blank" rel="noopener">GallantTarry / tukuai-ui</a>
+        · v1.0.0
     </footer>
 </main>
 
@@ -926,14 +635,12 @@
         const LT = String.fromCharCode(60);
         const GT = String.fromCharCode(62);
 
-        // 安全写入标签徽章与 CDN 代码，彻底避免 HTML 实体被误解析为真实组件
+        // 安全注入标签名称，避免 HTML 实体被误解析为真实组件
         document.querySelectorAll('[data-tag]').forEach((el) => {
             el.textContent = LT + el.dataset.tag + GT;
         });
-        document.getElementById('cdnCode').textContent =
-            LT + 'script src="https://cdn.jsdelivr.net/gh/GallantTarry/TuKuai-UI@1.0.0/dist/tukuai-ui.min.js"' + GT + LT + '/script' + GT;
 
-        // 自动按优先级加载 TuKuai-UI 脚本
+        // 自动按优先级查找并加载组件脚本
         function loadComponentScript(paths, onReady, onFail) {
             if (customElements.get('tukuai-audio') && customElements.get('tukuai-player')) {
                 onReady();
@@ -943,9 +650,8 @@
                 onFail();
                 return;
             }
-            const src = paths[0];
             const s = document.createElement('script');
-            s.src = src;
+            s.src = paths[0];
             s.onload = () => {
                 if (customElements.get('tukuai-audio') && customElements.get('tukuai-player')) {
                     onReady();
@@ -957,7 +663,7 @@
             document.head.appendChild(s);
         }
 
-        // 1. 生成 12 秒柔和环境音和弦 WAV（零网络依赖，100% 可播）
+        // 合成 12 秒柔和环境音和弦 WAV（零网络依赖）
         function createAmbientWavUrl() {
             const sampleRate = 22050;
             const duration = 12;
@@ -1015,7 +721,7 @@
             return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
         }
 
-        // 2. 离屏 Canvas 实时合成 5 秒 720p 流光演示视频（本地 Blob，彻底避开外链 CORS 播放失败）
+        // 离屏 Canvas 实时合成 5 秒 720p 流光演示视频（无跨域问题，可直接截帧）
         function createDemoVideoUrl() {
             return new Promise((resolve) => {
                 if (typeof MediaRecorder === 'undefined' || !HTMLCanvasElement.prototype.captureStream) {
@@ -1063,7 +769,6 @@
                     const p = Math.min(1, elapsed / durationMs);
                     const t = p * Math.PI * 2;
 
-                    // Deep glass dark canvas
                     const bg = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
                     bg.addColorStop(0, '#070b14');
                     bg.addColorStop(0.5, '#0d1526');
@@ -1071,7 +776,6 @@
                     ctx.fillStyle = bg;
                     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-                    // Moving aurora orbs
                     const orb1 = ctx.createRadialGradient(
                         280 + Math.cos(t) * 140, 200 + Math.sin(t) * 70, 10,
                         280 + Math.cos(t) * 140, 200 + Math.sin(t) * 70, 260
@@ -1099,7 +803,6 @@
                     ctx.fillStyle = orb3;
                     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-                    // Flowing spectrum waves
                     const waveGrad = ctx.createLinearGradient(120, 0, 840, 0);
                     waveGrad.addColorStop(0, '#10b981');
                     waveGrad.addColorStop(0.5, '#06b6d4');
@@ -1122,7 +825,6 @@
                     }
                     ctx.globalAlpha = 1;
 
-                    // Title & live timecode watermark (great for testing frame screenshot)
                     ctx.fillStyle = '#f8fafc';
                     ctx.font = '800 50px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
                     ctx.textAlign = 'center';
@@ -1196,38 +898,26 @@
             en: {
                 navAudio: 'Audio',
                 navVideo: 'Video',
-                navPlayground: 'Playground',
-                navThemes: 'Themes',
                 eyebrow: 'ZERO DEPENDENCIES · NATIVE WEB COMPONENTS',
                 heroTitle: 'Glassmorphic Media Components',
-                heroDesc: 'Drop in a single script to embed frosted-glass Audio & Video Web Components in any website or Markdown blog. Switch palettes below to preview all 5 built-in themes.',
+                heroDesc: 'Drop in a single script to embed frosted-glass Audio & Video Web Components anywhere. Switch palettes below to preview all 5 built-in themes live.',
                 audioHeading: 'Audio Player',
                 audioSub: 'Plays a built-in synthesized ambient track completely offline. Hover the speaker icon for the vertical volume slider, or load any local audio file.',
                 pickAudio: 'Load Local Audio',
                 videoHeading: 'Video Player',
-                videoSub: 'Features ambient neon bottom glow, 2.5s auto-hiding controls, and one-click Canvas PNG frame capture. Uses a locally generated 720p clip so playback and screenshots work with zero CORS issues.',
+                videoSub: 'Features ambient neon bottom glow, 2.5s auto-hiding controls, and one-click Canvas PNG frame capture. Runs a locally generated 720p clip for CORS-free playback and screenshots.',
                 pickVideo: 'Load Local Video',
                 videoBuilding: 'Generating local 720p demo clip...',
-                videoFallback: 'Your browser does not support in-browser video synthesis. Click "Load Local Video" above to test playback.',
-                pgTitle: 'Playground & Code Generator',
-                pgSub: 'Customize attributes in real time and copy ready-to-use CDN & HTML snippets.',
-                tabAudio: 'Audio Player',
-                tabVideo: 'Video Player',
-                copy: 'Copy',
-                copied: 'Copied to clipboard',
-                galleryTitle: 'All 5 Built-in Themes',
-                gallerySub: 'Every player below is interactive and playable — also cleanly framed for capturing your README hero banner.',
+                videoFallback: 'In-browser video synthesis is unavailable here. Click "Load Local Video" above to test playback.',
                 localLoaded: 'Loaded local media',
                 scriptMissing: 'Could not find tukuai-ui.min.js. Place it in ./dist/ or next to index.html.'
             },
             zh: {
                 navAudio: '音频组件',
                 navVideo: '视频组件',
-                navPlayground: '代码生成',
-                navThemes: '五套主题',
                 eyebrow: '零外部依赖 · 原生 WEB COMPONENTS',
                 heroTitle: '毛玻璃流光媒体组件',
-                heroDesc: '引入一个脚本，即可在任意网站或 Markdown 博客中嵌入高颜值原生音视频播放器。点击下方色板，实时预览 5 套内置主题。',
+                heroDesc: '引入一个脚本，即可在任意网站或 Markdown 博客中嵌入毛玻璃风格原生音视频播放器。点击下方色板，实时切换 5 套内置主题。',
                 audioHeading: '音频播放器',
                 audioSub: '内置离线合成环境音和弦，点击封面即可播放；悬停音量图标体验纵向滑槽，或导入本地音频文件试播。',
                 pickAudio: '选择本地音频',
@@ -1236,14 +926,6 @@
                 pickVideo: '选择本地视频',
                 videoBuilding: '正在本地生成 720p 演示视频片段...',
                 videoFallback: '当前浏览器不支持离线合成视频，请点击上方「选择本地视频」导入任意 MP4/WebM 测试。',
-                pgTitle: '属性配置与代码生成',
-                pgSub: '实时调整组件属性，一键复制标准 CDN 引入与 HTML 标签代码。',
-                tabAudio: '音频组件',
-                tabVideo: '视频组件',
-                copy: '复制',
-                copied: '已复制到剪贴板',
-                galleryTitle: '五套主题同框一览',
-                gallerySub: '下方每个播放器均可直接点击播放，同时也方便直接截图作为 README 首屏展示图。',
                 localLoaded: '已载入本地媒体',
                 scriptMissing: '未找到 tukuai-ui.min.js，请确认文件位于 ./dist/ 目录或与 index.html 同级。'
             }
@@ -1257,36 +939,20 @@
             cyberpunk: makeCoverSvg('#d946ef', '#8b5cf6', '#06b6d4', '⚡')
         };
 
-        const synthAudioUrl = createAmbientWavUrl();
-        const defaultPoster = makePosterSvg();
-
         const state = {
             lang: 'en',
             mode: 'dark',
-            comp: 'audio',
-            audioUrl: synthAudioUrl,
+            audioUrl: createAmbientWavUrl(),
             audioName: 'Ambient Glass Chords',
             audioArtist: 'TuKuai-UI Synth Demo',
             audioCover: themeCovers.dark,
-            audioLoop: true,
             videoUrl: '',
             videoTitle: 'TuKuai Video Demo',
-            videoPic: defaultPoster,
-            videoLoop: true,
-            videoAutoplay: false
+            videoPic: makePosterSvg()
         };
 
         const audioStage = document.getElementById('audioStage');
         const videoStage = document.getElementById('videoStage');
-        const galleryStage = document.getElementById('galleryStage');
-        const cfgMode = document.getElementById('cfgMode');
-        const cfgTitle = document.getElementById('cfgTitle');
-        const cfgArtist = document.getElementById('cfgArtist');
-        const cfgUrl = document.getElementById('cfgUrl');
-        const cfgCover = document.getElementById('cfgCover');
-        const cfgLoop = document.getElementById('cfgLoop');
-        const cfgAutoplay = document.getElementById('cfgAutoplay');
-        const htmlCode = document.getElementById('htmlCode');
         const toastEl = document.getElementById('toast');
 
         let toastTimer = null;
@@ -1321,7 +987,7 @@
             el.setAttribute('name', state.audioName);
             el.setAttribute('artist', state.audioArtist);
             el.setAttribute('cover', state.audioCover);
-            if (state.audioLoop) el.setAttribute('loop', '');
+            el.setAttribute('loop', '');
             audioStage.appendChild(el);
         }
 
@@ -1334,17 +1000,19 @@
                 videoStage.appendChild(box);
                 return;
             }
+
             const el = document.createElement('tukuai-player');
             el.setAttribute('mode', state.mode);
             el.setAttribute('url', state.videoUrl);
             el.setAttribute('title', state.videoTitle);
             el.setAttribute('pic', state.videoPic);
-            if (state.videoLoop) el.setAttribute('loop', '');
-            if (state.videoAutoplay) el.setAttribute('autoplay', '');
+            el.setAttribute('loop', '');
             videoStage.appendChild(el);
 
-            // 修复 Chrome MediaRecorder 生成 WebM 时 duration 为 Infinity 的问题
+            // 修复 Chrome MediaRecorder 生成 WebM 时 duration 为 Infinity 的问题，并复位进度条
             const video = el.querySelector('video');
+            const playedBar = el.querySelector('.tk-v-played');
+            const timeLabel = el.querySelector('.tk-v-time');
             if (video) {
                 const fixDuration = () => {
                     if (!Number.isFinite(video.duration)) {
@@ -1352,6 +1020,12 @@
                             if (Number.isFinite(video.duration)) {
                                 video.removeEventListener('timeupdate', onResolved);
                                 video.currentTime = 0;
+                                if (playedBar) playedBar.style.width = '0%';
+                                if (timeLabel) {
+                                    const m = Math.floor(video.duration / 60).toString().padStart(2, '0');
+                                    const s = Math.floor(video.duration % 60).toString().padStart(2, '0');
+                                    timeLabel.textContent = '00:00 / ' + m + ':' + s;
+                                }
                             }
                         };
                         video.addEventListener('timeupdate', onResolved);
@@ -1362,67 +1036,9 @@
             }
         }
 
-        function mountGallery() {
-            const items = [
-                { mode: 'dark', name: 'Emerald Dark', artist: 'mode="dark" · Default Obsidian' },
-                { mode: 'light', name: 'Sakura Daylight', artist: 'mode="light" · Pastel Glass' },
-                { mode: 'sunset', name: 'Golden Sunset', artist: 'mode="sunset" · Warm Amber' },
-                { mode: 'ocean', name: 'Deep Ocean', artist: 'mode="ocean" · Electric Cyan' },
-                { mode: 'cyberpunk', name: 'Neon Cyberpunk', artist: 'mode="cyberpunk" · Synthwave Violet' }
-            ];
-            galleryStage.innerHTML = '';
-            items.forEach((item) => {
-                const el = document.createElement('tukuai-audio');
-                el.setAttribute('mode', item.mode);
-                el.setAttribute('url', synthAudioUrl);
-                el.setAttribute('name', item.name);
-                el.setAttribute('artist', item.artist);
-                el.setAttribute('cover', themeCovers[item.mode]);
-                galleryStage.appendChild(el);
-            });
-            const cap = document.createElement('div');
-            cap.className = 'gallery-caption';
-            cap.textContent = 'TuKuai-UI v1.0.0 · 5 Built-in Glassmorphism Themes';
-            galleryStage.appendChild(cap);
-        }
-
-        function updateCodeOutput() {
-            const urlVal = cfgUrl.value.trim() || (state.comp === 'audio' ? 'https://example.com/music.mp3' : 'https://example.com/video.mp4');
-            const coverVal = cfgCover.value.trim() || (state.comp === 'audio' ? 'https://example.com/cover.jpg' : 'https://example.com/poster.jpg');
-
-            if (state.comp === 'audio') {
-                const lines = [
-                    LT + 'tukuai-audio',
-                    '  mode="' + state.mode + '"',
-                    '  url="' + urlVal + '"',
-                    '  name="' + (cfgTitle.value || 'Unknown Audio') + '"',
-                    '  artist="' + cfgArtist.value + '"',
-                    '  cover="' + coverVal + '"'
-                ];
-                if (cfgLoop.checked) lines.push('  loop');
-                lines[lines.length - 1] += GT;
-                lines.push(LT + '/tukuai-audio' + GT);
-                htmlCode.textContent = lines.join('\n');
-            } else {
-                const lines = [
-                    LT + 'tukuai-player',
-                    '  mode="' + state.mode + '"',
-                    '  url="' + urlVal + '"',
-                    '  title="' + (cfgTitle.value || 'TuKuai Video') + '"',
-                    '  pic="' + coverVal + '"'
-                ];
-                if (cfgLoop.checked) lines.push('  loop');
-                if (cfgAutoplay.checked) lines.push('  autoplay');
-                lines[lines.length - 1] += GT;
-                lines.push(LT + '/tukuai-player' + GT);
-                htmlCode.textContent = lines.join('\n');
-            }
-        }
-
         function setTheme(mode) {
             state.mode = mode;
             document.documentElement.setAttribute('data-theme', mode);
-            cfgMode.value = mode;
             document.querySelectorAll('.theme-pill').forEach((btn) => {
                 btn.classList.toggle('active', btn.dataset.mode === mode);
             });
@@ -1436,67 +1052,14 @@
                     if (img) img.src = state.audioCover;
                 }
             }
+
             const liveVideo = videoStage.querySelector('tukuai-player');
             if (liveVideo) liveVideo.setAttribute('mode', mode);
-
-            updateCodeOutput();
         }
 
         document.getElementById('themeDock').addEventListener('click', (e) => {
             const pill = e.target.closest('.theme-pill');
             if (pill) setTheme(pill.dataset.mode);
-        });
-
-        cfgMode.addEventListener('change', () => setTheme(cfgMode.value));
-
-        document.querySelectorAll('.seg-btn').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('.seg-btn').forEach((b) => b.classList.remove('active'));
-                btn.classList.add('active');
-                state.comp = btn.dataset.comp;
-
-                const isAudio = state.comp === 'audio';
-                document.getElementById('fieldArtist').style.display = isAudio ? 'flex' : 'none';
-                document.getElementById('fieldAutoplay').style.display = isAudio ? 'none' : 'inline-flex';
-                document.getElementById('lblTitle').textContent = isAudio ? 'name' : 'title';
-                document.getElementById('lblCover').textContent = isAudio ? 'cover' : 'pic';
-
-                if (isAudio) {
-                    cfgTitle.value = state.audioName;
-                    cfgArtist.value = state.audioArtist;
-                    cfgUrl.value = state.audioUrl.startsWith('blob:') ? 'https://example.com/music.mp3' : state.audioUrl;
-                    cfgCover.value = state.audioCover.startsWith('data:') ? 'https://example.com/cover.jpg' : state.audioCover;
-                    cfgLoop.checked = state.audioLoop;
-                } else {
-                    cfgTitle.value = state.videoTitle;
-                    cfgUrl.value = state.videoUrl.startsWith('blob:') ? 'https://example.com/video.mp4' : (state.videoUrl || 'https://example.com/video.mp4');
-                    cfgCover.value = state.videoPic.startsWith('data:') ? 'https://example.com/poster.jpg' : state.videoPic;
-                    cfgLoop.checked = state.videoLoop;
-                    cfgAutoplay.checked = state.videoAutoplay;
-                }
-                updateCodeOutput();
-            });
-        });
-
-        [cfgTitle, cfgArtist, cfgUrl, cfgCover, cfgLoop, cfgAutoplay].forEach((input) => {
-            input.addEventListener('input', () => {
-                if (state.comp === 'audio') {
-                    state.audioName = cfgTitle.value || 'Unknown Audio';
-                    state.audioArtist = cfgArtist.value;
-                    state.audioLoop = cfgLoop.checked;
-                    if (cfgUrl.value && !cfgUrl.value.includes('example.com')) state.audioUrl = cfgUrl.value;
-                    if (cfgCover.value && !cfgCover.value.includes('example.com')) state.audioCover = cfgCover.value;
-                    mountAudioDemo();
-                } else {
-                    state.videoTitle = cfgTitle.value || 'TuKuai Video';
-                    state.videoLoop = cfgLoop.checked;
-                    state.videoAutoplay = cfgAutoplay.checked;
-                    if (cfgUrl.value && !cfgUrl.value.includes('example.com')) state.videoUrl = cfgUrl.value;
-                    if (cfgCover.value && !cfgCover.value.includes('example.com')) state.videoPic = cfgCover.value;
-                    mountVideoDemo();
-                }
-                updateCodeOutput();
-            });
         });
 
         // 本地音视频导入
@@ -1512,11 +1075,6 @@
             state.audioName = file.name.replace(/\.[^/.]+$/, '');
             state.audioArtist = 'Local Audio File';
             mountAudioDemo();
-            if (state.comp === 'audio') {
-                cfgTitle.value = state.audioName;
-                cfgArtist.value = state.audioArtist;
-                updateCodeOutput();
-            }
             showToast(i18n[state.lang].localLoaded + ': ' + file.name);
         });
 
@@ -1526,40 +1084,15 @@
             state.videoUrl = URL.createObjectURL(file);
             state.videoTitle = file.name.replace(/\.[^/.]+$/, '');
             mountVideoDemo();
-            if (state.comp === 'player') {
-                cfgTitle.value = state.videoTitle;
-                updateCodeOutput();
-            }
             showToast(i18n[state.lang].localLoaded + ': ' + file.name);
         });
 
-        // 一键复制
-        document.querySelectorAll('.copy-btn').forEach((btn) => {
-            btn.addEventListener('click', async () => {
-                const text = document.getElementById(btn.dataset.copy).textContent;
-                try {
-                    await navigator.clipboard.writeText(text);
-                } catch {
-                    const ta = document.createElement('textarea');
-                    ta.value = text;
-                    document.body.appendChild(ta);
-                    ta.select();
-                    document.execCommand('copy');
-                    document.body.removeChild(ta);
-                }
-                showToast(i18n[state.lang].copied);
-            });
-        });
-
-        // 启动初始化
         applyLang('en');
-        updateCodeOutput();
 
         loadComponentScript(
             ['./dist/tukuai-ui.min.js', './tukuai-ui.min.js', './tukuai-ui.js'],
             () => {
                 mountAudioDemo();
-                mountGallery();
                 createDemoVideoUrl().then((url) => {
                     if (!state.videoUrl) {
                         state.videoUrl = url;
