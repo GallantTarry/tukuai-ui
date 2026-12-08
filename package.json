@@ -1,0 +1,50 @@
+{
+  "name": "tukuai-ui",
+  "version": "1.0.0",
+  "description": "Zero-dependency glassmorphism Audio & Video Web Components (<tukuai-audio> and <tukuai-player>) with 5 built-in themes.",
+  "main": "./tukuai-ui.js",
+  "types": "./tukuai-ui.d.ts",
+  "jsdelivr": "./tukuai-ui.min.js",
+  "unpkg": "./tukuai-ui.min.js",
+  "exports": {
+    ".": {
+      "types": "./tukuai-ui.d.ts",
+      "default": "./tukuai-ui.js"
+    },
+    "./min": {
+      "types": "./tukuai-ui.d.ts",
+      "default": "./tukuai-ui.min.js"
+    }
+  },
+  "files": [
+    "tukuai-ui.js",
+    "tukuai-ui.min.js",
+    "tukuai-ui.d.ts",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "npx --yes esbuild tukuai-ui.js --minify --outfile=tukuai-ui.min.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/GallantTarry/tukuai-ui.git"
+  },
+  "homepage": "https://github.com/GallantTarry/tukuai-ui#readme",
+  "bugs": {
+    "url": "https://github.com/GallantTarry/tukuai-ui/issues"
+  },
+  "keywords": [
+    "web-components",
+    "audio-player",
+    "video-player",
+    "glassmorphism",
+    "custom-elements",
+    "zero-dependency",
+    "ui"
+  ],
+  "author": "TuKuai",
+  "license": "MIT",
+  "sideEffects": true
+}

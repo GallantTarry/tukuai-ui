@@ -1,11 +1,30 @@
 /*!
-- 🎨 TuKuai-UI v1.0.0 (Audio & Video Web Components - All in One)
-- Copyright (c) 2026 TuKuai | Author: GallantTarry (TuKuai) | Licensed under the MIT License
-- SPDX-License-Identifier: MIT
+ * 🎨 TuKuai-UI v1.0.0 (Audio & Video Web Components - All in One)
+ * Copyright (c) 2026 TuKuai | Author: GallantTarry (TuKuai) | Licensed under the MIT License
+ * SPDX-License-Identifier: MIT
  */
 (function () {
-    // 1. 注入全局组件样式（避免重复挂载）
-    if (typeof document !== 'undefined' && !document.getElementById('tukuai-ui-styles')) {
+    // SSR safety guard (Next.js / Nuxt / Astro / VitePress)
+    if (typeof window === 'undefined' || typeof document === 'undefined' || typeof customElements === 'undefined') {
+        return;
+    }
+
+    const DEFAULT_COVER =
+        'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="70" height="70" viewBox="0 0 24 24" fill="%23333"><rect width="24" height="24" rx="4"/></svg>';
+
+    const formatTime = (secs) => {
+        if (!Number.isFinite(secs) || secs < 0) return '00:00';
+        const total = Math.floor(secs);
+        const h = Math.floor(total / 3600);
+        const m = Math.floor((total % 3600) / 60).toString().padStart(2, '0');
+        const s = (total % 60).toString().padStart(2, '0');
+        return h > 0 ? `${h}:${m}:${s}` : `${m}:${s}`;
+    };
+
+    const isEnabledAttr = (el, attr) => el.hasAttribute(attr) && el.getAttribute(attr) !== 'false';
+
+    // 1. Inject global component styles once
+    if (!document.getElementById('tukuai-ui-styles')) {
         const style = document.createElement('style');
         style.id = 'tukuai-ui-styles';
         style.textContent = `
@@ -17,9 +36,13 @@
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
         user-select: none;
         -webkit-user-select: none;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
       }
 
       tukuai-audio,
+      tukuai-audio[theme="dark"],
       tukuai-audio[mode="dark"] {
         --tk-bg: linear-gradient(135deg, rgba(24, 24, 27, 0.78) 0%, rgba(18, 18, 22, 0.88) 100%);
         --tk-border: rgba(16, 185, 129, 0.25);
@@ -30,6 +53,7 @@
         --tk-bar-bg: rgba(255, 255, 255, 0.1);
         --tk-loaded: rgba(16, 185, 129, 0.2);
         --tk-played: linear-gradient(90deg, #10b981, #06b6d4, #3b82f6);
+        --tk-played-glow: rgba(16, 185, 129, 0.45);
         --tk-thumb: #10b981;
         --tk-glow: rgba(16, 185, 129, 0.14);
         --tk-btn-hover: linear-gradient(135deg, #10b981, #3b82f6);
@@ -38,6 +62,7 @@
         --tk-volume-vertical: linear-gradient(180deg, #3b82f6, #10b981);
       }
 
+      tukuai-audio[theme="light"],
       tukuai-audio[mode="light"] {
         --tk-bg: linear-gradient(135deg, rgba(255, 245, 250, 0.85) 0%, rgba(243, 238, 255, 0.85) 50%, rgba(240, 253, 250, 0.85) 100%);
         --tk-border: rgba(244, 114, 182, 0.35);
@@ -48,6 +73,7 @@
         --tk-bar-bg: rgba(236, 72, 153, 0.15);
         --tk-loaded: rgba(167, 139, 250, 0.28);
         --tk-played: linear-gradient(90deg, #ec4899, #8b5cf6, #06b6d4);
+        --tk-played-glow: rgba(236, 72, 153, 0.45);
         --tk-thumb: #ec4899;
         --tk-glow: rgba(236, 72, 153, 0.18);
         --tk-btn-hover: linear-gradient(135deg, #ec4899, #8b5cf6, #06b6d4);
@@ -56,6 +82,7 @@
         --tk-volume-vertical: linear-gradient(180deg, #ec4899, #8b5cf6);
       }
 
+      tukuai-audio[theme="sunset"],
       tukuai-audio[mode="sunset"] {
         --tk-bg: linear-gradient(135deg, rgba(34, 23, 16, 0.88) 0%, rgba(24, 16, 12, 0.94) 100%);
         --tk-border: rgba(245, 158, 11, 0.3);
@@ -66,6 +93,7 @@
         --tk-bar-bg: rgba(245, 158, 11, 0.15);
         --tk-loaded: rgba(245, 158, 11, 0.25);
         --tk-played: linear-gradient(90deg, #f59e0b, #ea580c, #e11d48);
+        --tk-played-glow: rgba(245, 158, 11, 0.45);
         --tk-thumb: #f59e0b;
         --tk-glow: rgba(245, 158, 11, 0.18);
         --tk-btn-hover: linear-gradient(135deg, #f59e0b, #ea580c);
@@ -74,6 +102,7 @@
         --tk-volume-vertical: linear-gradient(180deg, #ea580c, #f59e0b);
       }
 
+      tukuai-audio[theme="ocean"],
       tukuai-audio[mode="ocean"] {
         --tk-bg: linear-gradient(135deg, rgba(14, 25, 42, 0.88) 0%, rgba(9, 16, 28, 0.94) 100%);
         --tk-border: rgba(56, 189, 248, 0.3);
@@ -84,6 +113,7 @@
         --tk-bar-bg: rgba(56, 189, 248, 0.15);
         --tk-loaded: rgba(56, 189, 248, 0.25);
         --tk-played: linear-gradient(90deg, #38bdf8, #0ea5e9, #6366f1);
+        --tk-played-glow: rgba(56, 189, 248, 0.45);
         --tk-thumb: #0284c7;
         --tk-glow: rgba(2, 132, 199, 0.18);
         --tk-btn-hover: linear-gradient(135deg, #38bdf8, #0ea5e9);
@@ -92,7 +122,8 @@
         --tk-volume-vertical: linear-gradient(180deg, #38bdf8, #0284c7);
       }
 
-      tukuai-audio[mode="cyberpunk"] {
+      tukuai-audio[theme="neon"],
+      tukuai-audio[mode="neon"] {
         --tk-bg: linear-gradient(135deg, rgba(28, 12, 44, 0.9) 0%, rgba(16, 6, 26, 0.95) 100%);
         --tk-border: rgba(217, 70, 239, 0.35);
         --tk-hover-border: rgba(217, 70, 239, 0.6);
@@ -102,6 +133,7 @@
         --tk-bar-bg: rgba(217, 70, 239, 0.18);
         --tk-loaded: rgba(217, 70, 239, 0.28);
         --tk-played: linear-gradient(90deg, #d946ef, #8b5cf6, #06b6d4);
+        --tk-played-glow: rgba(217, 70, 239, 0.45);
         --tk-thumb: #d946ef;
         --tk-glow: rgba(217, 70, 239, 0.22);
         --tk-btn-hover: linear-gradient(135deg, #d946ef, #8b5cf6);
@@ -119,7 +151,7 @@
         border-radius: 18px;
         padding: 4px;
         box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 20px var(--tk-glow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-        transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+        transition: transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1), border-color 0.35s ease, box-shadow 0.35s ease;
         display: flex;
         align-items: center;
       }
@@ -292,6 +324,7 @@
         align-items: center;
         cursor: pointer;
         position: relative;
+        touch-action: none;
       }
 
       .tk-bar {
@@ -322,7 +355,7 @@
         width: 0%;
         border-radius: 999px;
         background: var(--tk-played);
-        box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+        box-shadow: 0 0 10px var(--tk-played-glow);
         z-index: 2;
       }
 
@@ -341,14 +374,15 @@
         cursor: pointer;
       }
 
-      .tk-bar-wrap:hover .tk-thumb {
+      .tk-bar-wrap:hover .tk-thumb,
+      .tk-bar-wrap.dragging .tk-thumb {
         transform: translateY(-50%) scale(1.25);
       }
 
       .tk-time {
         color: var(--tk-artist);
         font-size: 12px;
-        font-family: 'Inter', monospace;
+        font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", "Cascadia Mono", Menlo, Consolas, monospace;
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
       }
@@ -417,6 +451,7 @@
         align-items: flex-end;
         padding-bottom: 8px;
         box-sizing: content-box;
+        touch-action: none;
       }
 
       .tk-volume-bar-wrap::after {
@@ -446,6 +481,7 @@
         overflow: hidden;
         cursor: pointer;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+        touch-action: none;
       }
 
       .tk-volume-fill {
@@ -467,9 +503,13 @@
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
         user-select: none;
         -webkit-user-select: none;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
       }
 
       tukuai-player,
+      tukuai-player[theme="dark"],
       tukuai-player[mode="dark"] {
         --tk-v-wrap-bg: linear-gradient(135deg, rgba(24, 24, 27, 0.78) 0%, rgba(15, 20, 30, 0.88) 100%);
         --tk-v-wrap-border: rgba(16, 185, 129, 0.28);
@@ -477,11 +517,13 @@
         --tk-v-glow: linear-gradient(90deg, #10b981, #06b6d4, #3b82f6);
         --tk-v-theme: #10b981;
         --tk-v-played: linear-gradient(90deg, #10b981, #06b6d4, #3b82f6);
+        --tk-v-played-glow: rgba(16, 185, 129, 0.45);
         --tk-v-loaded: rgba(16, 185, 129, 0.25);
         --tk-v-thumb: #10b981;
         --tk-v-thumb-shadow: rgba(16, 185, 129, 0.9);
       }
 
+      tukuai-player[theme="light"],
       tukuai-player[mode="light"] {
         --tk-v-wrap-bg: linear-gradient(135deg, rgba(255, 245, 250, 0.88) 0%, rgba(243, 238, 255, 0.88) 50%, rgba(240, 253, 250, 0.88) 100%);
         --tk-v-wrap-border: rgba(244, 114, 182, 0.38);
@@ -489,11 +531,13 @@
         --tk-v-glow: linear-gradient(90deg, #ec4899, #8b5cf6, #06b6d4);
         --tk-v-theme: #ec4899;
         --tk-v-played: linear-gradient(90deg, #ec4899, #8b5cf6, #06b6d4);
+        --tk-v-played-glow: rgba(236, 72, 153, 0.45);
         --tk-v-loaded: rgba(167, 139, 250, 0.3);
         --tk-v-thumb: #ec4899;
         --tk-v-thumb-shadow: rgba(236, 72, 153, 0.85);
       }
 
+      tukuai-player[theme="sunset"],
       tukuai-player[mode="sunset"] {
         --tk-v-wrap-bg: linear-gradient(135deg, rgba(34, 23, 16, 0.88) 0%, rgba(24, 16, 12, 0.94) 100%);
         --tk-v-wrap-border: rgba(245, 158, 11, 0.35);
@@ -501,11 +545,13 @@
         --tk-v-glow: linear-gradient(90deg, #f59e0b, #ea580c, #e11d48);
         --tk-v-theme: #f59e0b;
         --tk-v-played: linear-gradient(90deg, #f59e0b, #ea580c, #e11d48);
+        --tk-v-played-glow: rgba(245, 158, 11, 0.45);
         --tk-v-loaded: rgba(245, 158, 11, 0.3);
         --tk-v-thumb: #f59e0b;
         --tk-v-thumb-shadow: rgba(245, 158, 11, 0.85);
       }
 
+      tukuai-player[theme="ocean"],
       tukuai-player[mode="ocean"] {
         --tk-v-wrap-bg: linear-gradient(135deg, rgba(14, 25, 42, 0.88) 0%, rgba(9, 16, 28, 0.94) 100%);
         --tk-v-wrap-border: rgba(56, 189, 248, 0.35);
@@ -513,18 +559,21 @@
         --tk-v-glow: linear-gradient(90deg, #38bdf8, #0ea5e9, #6366f1);
         --tk-v-theme: #0284c7;
         --tk-v-played: linear-gradient(90deg, #38bdf8, #0ea5e9, #6366f1);
+        --tk-v-played-glow: rgba(56, 189, 248, 0.45);
         --tk-v-loaded: rgba(56, 189, 248, 0.3);
         --tk-v-thumb: #0284c7;
         --tk-v-thumb-shadow: rgba(2, 132, 199, 0.85);
       }
 
-      tukuai-player[mode="cyberpunk"] {
+      tukuai-player[theme="neon"],
+      tukuai-player[mode="neon"] {
         --tk-v-wrap-bg: linear-gradient(135deg, rgba(28, 12, 44, 0.9) 0%, rgba(16, 6, 26, 0.95) 100%);
         --tk-v-wrap-border: rgba(217, 70, 239, 0.4);
         --tk-v-wrap-hover: rgba(217, 70, 239, 0.7);
         --tk-v-glow: linear-gradient(90deg, #d946ef, #8b5cf6, #06b6d4);
         --tk-v-theme: #d946ef;
         --tk-v-played: linear-gradient(90deg, #d946ef, #8b5cf6, #06b6d4);
+        --tk-v-played-glow: rgba(217, 70, 239, 0.45);
         --tk-v-loaded: rgba(217, 70, 239, 0.32);
         --tk-v-thumb: #d946ef;
         --tk-v-thumb-shadow: rgba(217, 70, 239, 0.85);
@@ -540,7 +589,7 @@
         border: 1px solid var(--tk-v-wrap-border);
         border-top: 1px solid rgba(255, 255, 255, 0.22);
         box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-        transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+        transition: transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1), border-color 0.35s ease, box-shadow 0.35s ease;
       }
 
       .tk-video-wrapper:hover {
@@ -597,6 +646,8 @@
         transform: translate(-50%, -50%) scale(1);
         width: 64px;
         height: 64px;
+        padding: 0;
+        outline: none;
         box-sizing: border-box !important;
         border-radius: 50%;
         border: 2px solid rgba(255, 255, 255, 0.9);
@@ -614,6 +665,7 @@
         cursor: pointer;
         box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 20px var(--tk-v-theme);
         transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+          opacity 0.25s ease,
           background 0.25s ease,
           border-color 0.25s ease,
           box-shadow 0.25s ease;
@@ -706,6 +758,7 @@
         align-items: center;
         cursor: pointer;
         position: relative;
+        touch-action: none;
       }
 
       .tk-v-bar {
@@ -718,7 +771,8 @@
         transition: height 0.15s ease;
       }
 
-      .tk-v-bar-wrap:hover .tk-v-bar {
+      .tk-v-bar-wrap:hover .tk-v-bar,
+      .tk-v-bar-wrap.dragging .tk-v-bar {
         height: 7px;
       }
 
@@ -741,7 +795,7 @@
         width: 0%;
         border-radius: 999px;
         background: var(--tk-v-played);
-        box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+        box-shadow: 0 0 10px var(--tk-v-played-glow);
         z-index: 2;
       }
 
@@ -760,14 +814,15 @@
         cursor: pointer;
       }
 
-      .tk-v-bar-wrap:hover .tk-v-thumb {
+      .tk-v-bar-wrap:hover .tk-v-thumb,
+      .tk-v-bar-wrap.dragging .tk-v-thumb {
         transform: translateY(-50%) scale(1.2);
       }
 
       .tk-v-time {
         color: #d4d4d8;
         font-size: 13px;
-        font-family: 'Inter', monospace;
+        font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", "Cascadia Mono", Menlo, Consolas, monospace;
         font-variant-numeric: tabular-nums;
         white-space: nowrap;
       }
@@ -786,10 +841,12 @@
         display: flex;
         align-items: center;
         cursor: pointer;
+        touch-action: none;
         transition: width 0.25s ease, opacity 0.25s ease;
       }
 
-      .tk-v-vol-wrap:hover .tk-v-vol-slider {
+      .tk-v-vol-wrap:hover .tk-v-vol-slider,
+      .tk-v-vol-wrap.active .tk-v-vol-slider {
         width: 50px;
         opacity: 1;
         margin-left: 6px;
@@ -811,7 +868,8 @@
         background: var(--tk-v-played);
       }
 
-      .tk-video-core:fullscreen {
+      .tk-video-core:fullscreen,
+      .tk-video-core:-webkit-full-screen {
         border-radius: 0;
         max-width: none;
         width: 100vw;
@@ -848,47 +906,92 @@
         document.head.appendChild(style);
     }
 
-    // 2. 音频播放器 Web Component
+    // 2. Audio Player Web Component (<tukuai-audio>)
     class TukuaiAudioComponent extends HTMLElement {
         static get observedAttributes() {
-            return ['mode', 'url', 'name', 'artist', 'cover', 'loop'];
+            return ['theme', 'mode', 'url', 'src', 'name', 'title', 'artist', 'author', 'cover', 'pic', 'loop'];
+        }
+
+        attributeChangedCallback(attr, oldVal, newVal) {
+            if (oldVal === newVal) return;
+
+            if (attr === 'title') {
+                if (newVal !== null) {
+                    this._titleAttr = newVal;
+                    this.removeAttribute('title');
+                    if (this._els && !this.hasAttribute('name')) {
+                        const label = newVal || 'Unknown Audio';
+                        this._els.title.textContent = label;
+                        this._els.pic.alt = label;
+                    }
+                }
+                return;
+            }
+
+            if (!this._els) return;
+            const { audio, title, artist, pic, loopBtn, playedBar, loadedBar, timeLabel } = this._els;
+
+            if (attr === 'url' || attr === 'src') {
+                const nextUrl = this.getAttribute('url') || this.getAttribute('src') || '';
+                audio.pause();
+                playedBar.style.width = '0%';
+                loadedBar.style.width = '0%';
+                timeLabel.textContent = '00:00 / 00:00';
+                if (nextUrl) {
+                    audio.src = nextUrl;
+                } else {
+                    audio.removeAttribute('src');
+                    audio.load();
+                }
+            } else if (attr === 'name') {
+                const label = this.getAttribute('name') || this._titleAttr || 'Unknown Audio';
+                title.textContent = label;
+                pic.alt = label;
+            } else if (attr === 'artist' || attr === 'author') {
+                artist.textContent = this.getAttribute('artist') || this.getAttribute('author') || '';
+            } else if (attr === 'cover' || attr === 'pic') {
+                pic.src = this.getAttribute('cover') || this.getAttribute('pic') || DEFAULT_COVER;
+            } else if (attr === 'loop') {
+                const loopOn = isEnabledAttr(this, 'loop');
+                audio.loop = loopOn;
+                loopBtn.classList.toggle('active', loopOn);
+            }
         }
 
         connectedCallback() {
+            this._cleanup();
+
+            const rawTitle = this.getAttribute('title');
+            if (rawTitle !== null) {
+                this._titleAttr = rawTitle;
+                this.removeAttribute('title');
+            }
+
             const url = this.getAttribute('url') || this.getAttribute('src') || '';
-            const name = this.getAttribute('name') || this.getAttribute('title') || 'Unknown Audio';
+            const name = this.getAttribute('name') || this._titleAttr || 'Unknown Audio';
             const artist = this.getAttribute('artist') || this.getAttribute('author') || '';
-            const cover =
-                this.getAttribute('cover') ||
-                this.getAttribute('pic') ||
-                'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="70" height="70" viewBox="0 0 24 24" fill="%23333"><rect width="24" height="24" rx="4"/></svg>';
-            const isLoop = this.hasAttribute('loop') && this.getAttribute('loop') !== 'false';
+            const cover = this.getAttribute('cover') || this.getAttribute('pic') || DEFAULT_COVER;
+            const isLoop = isEnabledAttr(this, 'loop');
 
             this.innerHTML = `
         <div class="tk-player">
-          <!-- 1. Left rounded square cover + center/corner animated play button -->
           <div class="tk-pic-box paused">
-            <img class="tk-pic" src="${cover}" alt="${name}">
-            <button class="tk-play-btn" aria-label="Play / Pause">
-              <!-- Centered rounded play triangle -->
+            <img class="tk-pic" alt="">
+            <button type="button" class="tk-play-btn" aria-label="Play or pause">
               <svg class="icon-play" viewBox="0 0 24 24">
                 <path d="M5.5 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86a1 1 0 0 0-1.5.86z"/>
               </svg>
-              <!-- Centered rounded pause bars -->
               <svg class="icon-pause" style="display:none;" viewBox="0 0 24 24">
                 <path d="M5 5a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5zm9 0a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2V5z"/>
               </svg>
             </button>
           </div>
-
-          <!-- 2. Right track metadata and playback controls -->
           <div class="tk-info">
             <div class="tk-music-meta">
-              <span class="tk-title">${name}</span>
-              <span class="tk-artist">${artist}</span>
+              <span class="tk-title"></span>
+              <span class="tk-artist"></span>
             </div>
             <div class="tk-controller">
-              <!-- Pill progress bar -->
               <div class="tk-bar-wrap">
                 <div class="tk-bar">
                   <div class="tk-loaded"></div>
@@ -897,21 +1000,15 @@
                   </div>
                 </div>
               </div>
-
-              <!-- Playback time -->
               <span class="tk-time">00:00 / 00:00</span>
-
-              <!-- Action buttons: vertical floating volume + loop -->
               <div class="tk-actions">
-                <!-- Vertical volume control -->
                 <div class="tk-volume-wrap">
-                  <!-- Hover-activated vertical volume slider -->
                   <div class="tk-volume-bar-wrap">
                     <div class="tk-volume-bar">
                       <div class="tk-volume-fill"></div>
                     </div>
                   </div>
-                  <button class="tk-btn-icon tk-volume-btn">
+                  <button type="button" class="tk-btn-icon tk-volume-btn" aria-label="Toggle mute">
                     <svg class="icon-vol-up" viewBox="0 0 24 24">
                       <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
                     </svg>
@@ -920,9 +1017,7 @@
                     </svg>
                   </button>
                 </div>
-
-                <!-- Loop toggle -->
-                <button class="tk-btn-icon tk-loop-btn ${isLoop ? 'active' : ''}">
+                <button type="button" class="tk-btn-icon tk-loop-btn" aria-label="Toggle loop">
                   <svg viewBox="0 0 24 24">
                     <path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/>
                   </svg>
@@ -930,41 +1025,59 @@
               </div>
             </div>
           </div>
-
-          <!-- Native HTML5 Audio core -->
-          <audio src="${url}" preload="metadata" ${isLoop ? 'loop' : ''}></audio>
+          <audio preload="metadata"></audio>
         </div>
       `;
 
-            this.initAudioLogic();
+            const audio = this.querySelector('audio');
+            const pic = this.querySelector('.tk-pic');
+            const titleEl = this.querySelector('.tk-title');
+            const artistEl = this.querySelector('.tk-artist');
+            const loopBtn = this.querySelector('.tk-loop-btn');
+            const playedBar = this.querySelector('.tk-played');
+            const loadedBar = this.querySelector('.tk-loaded');
+            const timeLabel = this.querySelector('.tk-time');
+
+            titleEl.textContent = name;
+            artistEl.textContent = artist;
+            pic.alt = name;
+            pic.src = cover;
+            pic.addEventListener('error', () => {
+                if (pic.src !== DEFAULT_COVER) pic.src = DEFAULT_COVER;
+            });
+            if (url) audio.src = url;
+            audio.loop = isLoop;
+            loopBtn.classList.toggle('active', isLoop);
+
+            this._els = { audio, pic, title: titleEl, artist: artistEl, loopBtn, playedBar, loadedBar, timeLabel };
+            this._initAudioLogic();
         }
 
-        initAudioLogic() {
-            const audio = this.querySelector('audio');
+        _initAudioLogic() {
+            const ac = new AbortController();
+            this._ac = ac;
+            const { signal } = ac;
+
+            const { audio, playedBar, loadedBar, timeLabel, loopBtn } = this._els;
             const picBox = this.querySelector('.tk-pic-box');
             const iconPlay = this.querySelector('.icon-play');
             const iconPause = this.querySelector('.icon-pause');
-            const playedBar = this.querySelector('.tk-played');
-            const loadedBar = this.querySelector('.tk-loaded');
             const barWrap = this.querySelector('.tk-bar-wrap');
-            const timeLabel = this.querySelector('.tk-time');
             const volumeBtn = this.querySelector('.tk-volume-btn');
             const iconVolUp = this.querySelector('.icon-vol-up');
             const iconVolMute = this.querySelector('.icon-vol-mute');
             const volumeBarWrap = this.querySelector('.tk-volume-bar-wrap');
             const volumeBar = this.querySelector('.tk-volume-bar');
             const volumeFill = this.querySelector('.tk-volume-fill');
-            const loopBtn = this.querySelector('.tk-loop-btn');
 
             let lastVolume = 0.8;
             audio.volume = lastVolume;
             volumeFill.style.height = lastVolume * 100 + '%';
 
-            const formatTime = (secs) => {
-                if (isNaN(secs) || secs < 0) return '00:00';
-                const m = Math.floor(secs / 60).toString().padStart(2, '0');
-                const s = Math.floor(secs % 60).toString().padStart(2, '0');
-                return `${m}:${s}`;
+            const syncTimeUI = (current, duration) => {
+                const pct = duration > 0 ? Math.max(0, Math.min(current / duration, 1)) : 0;
+                playedBar.style.width = pct * 100 + '%';
+                timeLabel.textContent = `${formatTime(current)} / ${formatTime(duration)}`;
             };
 
             const togglePlay = () => {
@@ -975,62 +1088,94 @@
                 }
             };
 
-            picBox.addEventListener('click', togglePlay);
+            picBox.addEventListener('click', togglePlay, { signal });
 
-            audio.addEventListener('play', () => {
-                picBox.classList.remove('paused');
-                picBox.classList.add('playing');
-                iconPlay.style.display = 'none';
-                iconPause.style.display = 'block';
-            });
+            audio.addEventListener(
+                'play',
+                () => {
+                    picBox.classList.remove('paused');
+                    picBox.classList.add('playing');
+                    iconPlay.style.display = 'none';
+                    iconPause.style.display = 'block';
+                },
+                { signal }
+            );
 
-            audio.addEventListener('pause', () => {
-                picBox.classList.remove('playing');
-                picBox.classList.add('paused');
-                iconPlay.style.display = 'block';
-                iconPause.style.display = 'none';
-            });
-
-            audio.addEventListener('progress', () => {
-                if (audio.buffered.length > 0 && audio.duration) {
-                    const bufferedEnd = audio.buffered.end(audio.buffered.length - 1);
-                    const pct = (bufferedEnd / audio.duration) * 100;
-                    loadedBar.style.width = pct + '%';
-                }
-            });
-
-            audio.addEventListener('timeupdate', () => {
-                if (!audio.duration) return;
-                const pct = (audio.currentTime / audio.duration) * 100;
-                playedBar.style.width = pct + '%';
-                timeLabel.textContent = `${formatTime(audio.currentTime)} / ${formatTime(audio.duration)}`;
-            });
-
-            audio.addEventListener('ended', () => {
-                if (!audio.loop) {
-                    playedBar.style.width = '0%';
-                    timeLabel.textContent = `00:00 / ${formatTime(audio.duration)}`;
+            audio.addEventListener(
+                'pause',
+                () => {
                     picBox.classList.remove('playing');
                     picBox.classList.add('paused');
                     iconPlay.style.display = 'block';
                     iconPause.style.display = 'none';
+                },
+                { signal }
+            );
+
+            const syncDuration = () => {
+                if (Number.isFinite(audio.duration) && audio.duration > 0) {
+                    syncTimeUI(audio.currentTime, audio.duration);
                 }
-            });
+            };
+            audio.addEventListener('loadedmetadata', syncDuration, { signal });
+            audio.addEventListener('durationchange', syncDuration, { signal });
+
+            audio.addEventListener(
+                'progress',
+                () => {
+                    if (audio.buffered.length > 0 && Number.isFinite(audio.duration) && audio.duration > 0) {
+                        const bufferedEnd = audio.buffered.end(audio.buffered.length - 1);
+                        loadedBar.style.width = Math.min((bufferedEnd / audio.duration) * 100, 100) + '%';
+                    }
+                },
+                { signal }
+            );
 
             let isDraggingProgress = false;
-            const setProgress = (e) => {
-                if (!audio.duration) return;
+            let dragPct = null;
+
+            audio.addEventListener(
+                'timeupdate',
+                () => {
+                    if (isDraggingProgress || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
+                    syncTimeUI(audio.currentTime, audio.duration);
+                },
+                { signal }
+            );
+
+            audio.addEventListener(
+                'ended',
+                () => {
+                    if (!audio.loop) {
+                        syncTimeUI(0, audio.duration || 0);
+                        picBox.classList.remove('playing');
+                        picBox.classList.add('paused');
+                        iconPlay.style.display = 'block';
+                        iconPause.style.display = 'none';
+                    }
+                },
+                { signal }
+            );
+
+            const calcProgressPct = (e) => {
                 const rect = barWrap.getBoundingClientRect();
-                const clickX = Math.max(0, Math.min(e.clientX - rect.left, rect.width));
-                const pct = clickX / rect.width;
-                playedBar.style.width = pct * 100 + '%';
-                audio.currentTime = pct * audio.duration;
+                if (rect.width <= 0) return 0;
+                return Math.max(0, Math.min((e.clientX - rect.left) / rect.width, 1));
             };
 
-            barWrap.addEventListener('mousedown', (e) => {
-                isDraggingProgress = true;
-                setProgress(e);
-            });
+            barWrap.addEventListener(
+                'pointerdown',
+                (e) => {
+                    if (e.pointerType === 'mouse' && e.button !== 0) return;
+                    if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+                    e.preventDefault();
+                    isDraggingProgress = true;
+                    barWrap.classList.add('dragging');
+                    dragPct = calcProgressPct(e);
+                    syncTimeUI(dragPct * audio.duration, audio.duration);
+                },
+                { signal }
+            );
 
             const updateVolumeUI = (vol) => {
                 volumeFill.style.height = vol * 100 + '%';
@@ -1043,24 +1188,28 @@
                 }
             };
 
-            volumeBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                if (audio.muted || audio.volume === 0) {
-                    audio.muted = false;
-                    audio.volume = lastVolume > 0 ? lastVolume : 0.8;
-                    updateVolumeUI(audio.volume);
-                } else {
-                    lastVolume = audio.volume;
-                    audio.muted = true;
-                    updateVolumeUI(0);
-                }
-            });
+            volumeBtn.addEventListener(
+                'click',
+                (e) => {
+                    e.stopPropagation();
+                    if (audio.muted || audio.volume === 0) {
+                        audio.muted = false;
+                        audio.volume = lastVolume > 0 ? lastVolume : 0.8;
+                        updateVolumeUI(audio.volume);
+                    } else {
+                        lastVolume = audio.volume;
+                        audio.muted = true;
+                        updateVolumeUI(0);
+                    }
+                },
+                { signal }
+            );
 
             let isDraggingVolume = false;
             const setVolume = (e) => {
                 const rect = volumeBar.getBoundingClientRect();
-                const clickY = rect.bottom - e.clientY;
-                const vol = Math.max(0, Math.min(clickY / rect.height, 1));
+                if (rect.height <= 0) return;
+                const vol = Math.max(0, Math.min((rect.bottom - e.clientY) / rect.height, 1));
                 audio.muted = false;
                 audio.volume = vol;
                 lastVolume = vol;
@@ -1068,45 +1217,75 @@
             };
 
             const onVolStart = (e) => {
+                if (e.pointerType === 'mouse' && e.button !== 0) return;
                 e.stopPropagation();
+                e.preventDefault();
                 isDraggingVolume = true;
                 volumeBarWrap.classList.add('active');
                 setVolume(e);
             };
 
-            volumeBar.addEventListener('mousedown', onVolStart);
-            volumeBarWrap.addEventListener('mousedown', onVolStart);
+            volumeBar.addEventListener('pointerdown', onVolStart, { signal });
+            volumeBarWrap.addEventListener('pointerdown', onVolStart, { signal });
 
-            window.addEventListener('mousemove', (e) => {
-                if (isDraggingProgress) setProgress(e);
-                if (isDraggingVolume) setVolume(e);
-            });
+            window.addEventListener(
+                'pointermove',
+                (e) => {
+                    if (isDraggingProgress && Number.isFinite(audio.duration) && audio.duration > 0) {
+                        dragPct = calcProgressPct(e);
+                        syncTimeUI(dragPct * audio.duration, audio.duration);
+                    }
+                    if (isDraggingVolume) setVolume(e);
+                },
+                { signal }
+            );
 
-            window.addEventListener('mouseup', () => {
+            const endDrag = (commit) => {
+                if (isDraggingProgress) {
+                    isDraggingProgress = false;
+                    barWrap.classList.remove('dragging');
+                    if (commit && dragPct !== null && Number.isFinite(audio.duration) && audio.duration > 0) {
+                        audio.currentTime = dragPct * audio.duration;
+                    } else if (Number.isFinite(audio.duration) && audio.duration > 0) {
+                        syncTimeUI(audio.currentTime, audio.duration);
+                    }
+                    dragPct = null;
+                }
                 if (isDraggingVolume) {
+                    isDraggingVolume = false;
                     volumeBarWrap.classList.remove('active');
                 }
-                isDraggingProgress = false;
-                isDraggingVolume = false;
-            });
+            };
 
-            loopBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                audio.loop = !audio.loop;
-                if (audio.loop) {
-                    loopBtn.classList.add('active');
-                } else {
-                    loopBtn.classList.remove('active');
-                }
-            });
+            window.addEventListener('pointerup', () => endDrag(true), { signal });
+            window.addEventListener('pointercancel', () => endDrag(false), { signal });
+
+            loopBtn.addEventListener(
+                'click',
+                (e) => {
+                    e.stopPropagation();
+                    audio.loop = !audio.loop;
+                    loopBtn.classList.toggle('active', audio.loop);
+                },
+                { signal }
+            );
         }
 
-        disconnectedCallback() {
+        _cleanup() {
+            if (this._ac) {
+                this._ac.abort();
+                this._ac = null;
+            }
             const audio = this.querySelector('audio');
             if (audio) {
                 audio.pause();
-                audio.src = '';
+                audio.removeAttribute('src');
+                audio.load();
             }
+        }
+
+        disconnectedCallback() {
+            this._cleanup();
         }
     }
 
@@ -1114,47 +1293,98 @@
         customElements.define('tukuai-audio', TukuaiAudioComponent);
     }
 
-    // 3. 视频播放器 Web Component
+    // 3. Video Player Web Component (<tukuai-player>)
     class TukuaiPlayerComponent extends HTMLElement {
         static get observedAttributes() {
-            return ['mode', 'url', 'title', 'pic', 'loop', 'autoplay'];
+            return ['theme', 'mode', 'url', 'src', 'title', 'pic', 'poster', 'loop', 'autoplay', 'muted', 'crossorigin'];
+        }
+
+        attributeChangedCallback(attr, oldVal, newVal) {
+            if (oldVal === newVal) return;
+
+            if (attr === 'title') {
+                if (newVal !== null) {
+                    this._titleAttr = newVal;
+                    this.removeAttribute('title');
+                }
+                return;
+            }
+
+            if (!this._els) return;
+            const { video, playedBar, loadedBar, timeLabel } = this._els;
+
+            if (attr === 'url' || attr === 'src' || attr === 'crossorigin') {
+                const nextUrl = this.getAttribute('url') || this.getAttribute('src') || '';
+                video.pause();
+                playedBar.style.width = '0%';
+                loadedBar.style.width = '0%';
+                timeLabel.textContent = '00:00 / 00:00';
+                this._applyVideoSrc(nextUrl);
+            } else if (attr === 'pic' || attr === 'poster') {
+                const nextPic = this.getAttribute('pic') || this.getAttribute('poster') || '';
+                if (nextPic) video.poster = nextPic;
+                else video.removeAttribute('poster');
+            } else if (attr === 'loop') {
+                video.loop = isEnabledAttr(this, 'loop');
+            } else if (attr === 'autoplay') {
+                video.autoplay = isEnabledAttr(this, 'autoplay');
+            } else if (attr === 'muted') {
+                const mutedOn = isEnabledAttr(this, 'muted');
+                video.muted = mutedOn;
+                if (this._syncVol) this._syncVol(mutedOn ? 0 : video.volume);
+            }
+        }
+
+        _applyVideoSrc(url) {
+            if (!this._els) return;
+            const { video } = this._els;
+            this._corsFallbackTried = false;
+            if (!url) {
+                video.removeAttribute('src');
+                video.load();
+                return;
+            }
+            const corsAttr = this.getAttribute('crossorigin');
+            if (corsAttr === 'none') {
+                video.removeAttribute('crossorigin');
+            } else {
+                video.crossOrigin = corsAttr || 'anonymous';
+            }
+            video.src = url;
         }
 
         connectedCallback() {
+            this._cleanup();
+
+            const rawTitle = this.getAttribute('title');
+            if (rawTitle !== null) {
+                this._titleAttr = rawTitle;
+                this.removeAttribute('title');
+            }
+
             const url = this.getAttribute('url') || this.getAttribute('src') || '';
-            const title = this.getAttribute('title') || 'TuKuai Video';
             const pic = this.getAttribute('pic') || this.getAttribute('poster') || '';
-            const isLoop = this.hasAttribute('loop') && this.getAttribute('loop') !== 'false';
-            const isAutoplay = this.hasAttribute('autoplay');
+            const isLoop = isEnabledAttr(this, 'loop');
+            const isAutoplay = isEnabledAttr(this, 'autoplay');
+            const isMuted = isEnabledAttr(this, 'muted');
 
             this.innerHTML = `
         <div class="tk-video-wrapper">
           <div class="tk-video-glow"></div>
           <div class="tk-video-core">
-            <!-- Native HTML5 Video core -->
             <video class="tk-video"
-              src="${url}"
-              poster="${pic}"
               preload="metadata"
-              crossorigin="anonymous"
               playsinline
               webkit-playsinline
-              x5-playsinline
-              ${isLoop ? 'loop' : ''}
-              ${isAutoplay ? 'autoplay' : ''}>
+              x5-playsinline>
             </video>
-
-            <!-- Center glow play circle button -->
-            <div class="tk-big-play">
+            <button type="button" class="tk-big-play" aria-label="Play video">
               <svg viewBox="0 0 24 24">
                 <path d="M5.5 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86a1 1 0 0 0-1.5.86z"/>
               </svg>
-            </div>
-
-            <!-- Bottom control bar -->
+            </button>
             <div class="tk-v-controls">
-              <!-- Play / Pause button -->
-              <button class="tk-v-btn tk-v-play-btn">
+              <button type="button" class="tk-v-btn tk-v-play-btn" aria-label="Play or pause">
                 <svg class="icon-v-play" viewBox="0 0 24 24">
                   <path d="M5.5 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86a1 1 0 0 0-1.5.86z"/>
                 </svg>
@@ -1162,11 +1392,7 @@
                   <path d="M5 5a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5zm9 0a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2V5z"/>
                 </svg>
               </button>
-
-              <!-- Timestamp -->
               <span class="tk-v-time">00:00 / 00:00</span>
-
-              <!-- Glowing capsule progress bar -->
               <div class="tk-v-bar-wrap">
                 <div class="tk-v-bar">
                   <div class="tk-v-loaded"></div>
@@ -1175,10 +1401,8 @@
                   </div>
                 </div>
               </div>
-
-              <!-- Volume control -->
               <div class="tk-v-vol-wrap">
-                <button class="tk-v-btn tk-v-vol-btn">
+                <button type="button" class="tk-v-btn tk-v-vol-btn" aria-label="Toggle mute">
                   <svg class="icon-vol-up" viewBox="0 0 24 24">
                     <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
                   </svg>
@@ -1192,16 +1416,12 @@
                   </div>
                 </div>
               </div>
-
-              <!-- Frame screenshot button -->
-              <button class="tk-v-btn tk-v-camera-btn">
+              <button type="button" class="tk-v-btn tk-v-camera-btn" aria-label="Capture frame">
                 <svg viewBox="0 0 24 24">
                   <path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/>
                 </svg>
               </button>
-
-              <!-- Fullscreen button -->
-              <button class="tk-v-btn tk-v-full-btn">
+              <button type="button" class="tk-v-btn tk-v-full-btn" aria-label="Toggle fullscreen">
                 <svg class="icon-full" viewBox="0 0 24 24">
                   <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>
                 </svg>
@@ -1214,20 +1434,35 @@
         </div>
       `;
 
-            this.initPlayerLogic(title);
+            const video = this.querySelector('video');
+            const playedBar = this.querySelector('.tk-v-played');
+            const loadedBar = this.querySelector('.tk-v-loaded');
+            const timeLabel = this.querySelector('.tk-v-time');
+
+            this._els = { video, playedBar, loadedBar, timeLabel };
+            if (pic) video.poster = pic;
+            video.loop = isLoop;
+            video.autoplay = isAutoplay;
+            video.muted = isMuted;
+            this._applyVideoSrc(url);
+
+            this._initPlayerLogic();
         }
 
-        initPlayerLogic(title) {
-            const video = this.querySelector('video');
+        _initPlayerLogic() {
+            const ac = new AbortController();
+            this._ac = ac;
+            const { signal } = ac;
+
+            const { video, playedBar, loadedBar, timeLabel } = this._els;
             const core = this.querySelector('.tk-video-core');
+            const controls = this.querySelector('.tk-v-controls');
             const bigPlay = this.querySelector('.tk-big-play');
             const playBtn = this.querySelector('.tk-v-play-btn');
             const iconPlay = this.querySelector('.icon-v-play');
             const iconPause = this.querySelector('.icon-v-pause');
             const barWrap = this.querySelector('.tk-v-bar-wrap');
-            const playedBar = this.querySelector('.tk-v-played');
-            const loadedBar = this.querySelector('.tk-v-loaded');
-            const timeLabel = this.querySelector('.tk-v-time');
+            const volWrap = this.querySelector('.tk-v-vol-wrap');
             const volBtn = this.querySelector('.tk-v-vol-btn');
             const iconVolUp = this.querySelector('.icon-vol-up');
             const iconVolMute = this.querySelector('.icon-vol-mute');
@@ -1239,107 +1474,11 @@
             const iconExitFull = this.querySelector('.icon-exit-full');
 
             let lastVolume = 0.8;
-            video.volume = lastVolume;
-            volFill.style.width = lastVolume * 100 + '%';
-
-            const formatTime = (secs) => {
-                if (isNaN(secs) || secs < 0) return '00:00';
-                const m = Math.floor(secs / 60).toString().padStart(2, '0');
-                const s = Math.floor(secs % 60).toString().padStart(2, '0');
-                return `${m}:${s}`;
-            };
-
-            const togglePlay = () => {
-                if (video.paused || video.ended) {
-                    video.play().catch(() => {});
-                } else {
-                    video.pause();
-                }
-            };
-
-            bigPlay.addEventListener('click', (e) => {
-                e.stopPropagation();
-                togglePlay();
-            });
-
-            playBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                togglePlay();
-            });
-
-            video.addEventListener('click', (e) => {
-                e.stopPropagation();
-                togglePlay();
-            });
-
-            video.addEventListener('play', () => {
-                core.classList.add('playing');
-                iconPlay.style.display = 'none';
-                iconPause.style.display = 'block';
-            });
-
-            video.addEventListener('pause', () => {
-                core.classList.remove('playing');
-                core.classList.remove('idle');
-                iconPlay.style.display = 'block';
-                iconPause.style.display = 'none';
-            });
-
-            let idleTimer = null;
-            const resetIdle = () => {
-                core.classList.remove('idle');
-                clearTimeout(idleTimer);
-                if (!video.paused) {
-                    idleTimer = setTimeout(() => {
-                        core.classList.add('idle');
-                    }, 2500);
-                }
-            };
-
-            core.addEventListener('mousemove', resetIdle);
-            core.addEventListener('mouseleave', () => {
-                if (!video.paused) core.classList.add('idle');
-            });
-
-            video.addEventListener('timeupdate', () => {
-                if (!video.duration) return;
-                const pct = (video.currentTime / video.duration) * 100;
-                playedBar.style.width = pct + '%';
-                timeLabel.textContent = `${formatTime(video.currentTime)} / ${formatTime(video.duration)}`;
-            });
-
-            video.addEventListener('progress', () => {
-                if (video.buffered.length > 0 && video.duration) {
-                    const bufferedEnd = video.buffered.end(video.buffered.length - 1);
-                    loadedBar.style.width = (bufferedEnd / video.duration) * 100 + '%';
-                }
-            });
-
-            video.addEventListener('ended', () => {
-                if (!video.loop) {
-                    playedBar.style.width = '0%';
-                    timeLabel.textContent = `00:00 / ${formatTime(video.duration)}`;
-                    core.classList.remove('playing');
-                    core.classList.remove('idle');
-                    iconPlay.style.display = 'block';
-                    iconPause.style.display = 'none';
-                }
-            });
-
             let isDraggingProgress = false;
-            const setProgress = (e) => {
-                if (!video.duration) return;
-                const rect = barWrap.getBoundingClientRect();
-                const clickX = Math.max(0, Math.min(e.clientX - rect.left, rect.width));
-                const pct = clickX / rect.width;
-                playedBar.style.width = pct * 100 + '%';
-                video.currentTime = pct * video.duration;
-            };
-
-            barWrap.addEventListener('mousedown', (e) => {
-                isDraggingProgress = true;
-                setProgress(e);
-            });
+            let dragPct = null;
+            let isDraggingVol = false;
+            let isHoveringControls = false;
+            let suppressCoreClick = false;
 
             const updateVolUI = (vol) => {
                 volFill.style.width = vol * 100 + '%';
@@ -1351,129 +1490,370 @@
                     iconVolMute.style.display = 'none';
                 }
             };
+            this._syncVol = updateVolUI;
 
-            volBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                if (video.muted || video.volume === 0) {
-                    video.muted = false;
-                    video.volume = lastVolume > 0 ? lastVolume : 0.8;
-                    updateVolUI(video.volume);
-                } else {
-                    lastVolume = video.volume;
-                    video.muted = true;
-                    updateVolUI(0);
+            video.volume = lastVolume;
+            updateVolUI(video.muted ? 0 : lastVolume);
+
+            const syncTimeUI = (current, duration) => {
+                const pct = duration > 0 ? Math.max(0, Math.min(current / duration, 1)) : 0;
+                playedBar.style.width = pct * 100 + '%';
+                timeLabel.textContent = `${formatTime(current)} / ${formatTime(duration)}`;
+            };
+
+            // Automatically retry without crossorigin when media server omits CORS headers
+            video.addEventListener(
+                'error',
+                () => {
+                    if (
+                        !this._corsFallbackTried &&
+                        !this.hasAttribute('crossorigin') &&
+                        video.hasAttribute('crossorigin') &&
+                        video.readyState === 0 &&
+                        video.getAttribute('src')
+                    ) {
+                        this._corsFallbackTried = true;
+                        const currentSrc = video.getAttribute('src');
+                        video.removeAttribute('crossorigin');
+                        video.src = currentSrc;
+                        video.load();
+                    }
+                },
+                { signal }
+            );
+
+            const resetIdle = () => {
+                core.classList.remove('idle');
+                clearTimeout(this._idleTimer);
+                if (!video.paused && !isDraggingProgress && !isDraggingVol && !isHoveringControls) {
+                    this._idleTimer = setTimeout(() => {
+                        if (!isDraggingProgress && !isDraggingVol && !isHoveringControls) {
+                            core.classList.add('idle');
+                        }
+                    }, 2500);
                 }
-            });
+            };
 
-            let isDraggingVol = false;
+            const togglePlay = () => {
+                if (video.paused || video.ended) {
+                    video.play().catch(() => {});
+                } else {
+                    video.pause();
+                }
+            };
+
+            controls.addEventListener(
+                'pointerenter',
+                () => {
+                    isHoveringControls = true;
+                    core.classList.remove('idle');
+                    clearTimeout(this._idleTimer);
+                },
+                { signal }
+            );
+            controls.addEventListener(
+                'pointerleave',
+                () => {
+                    isHoveringControls = false;
+                    resetIdle();
+                },
+                { signal }
+            );
+            controls.addEventListener('click', (e) => e.stopPropagation(), { signal });
+            controls.addEventListener('dblclick', (e) => e.stopPropagation(), { signal });
+
+            bigPlay.addEventListener(
+                'click',
+                (e) => {
+                    e.stopPropagation();
+                    togglePlay();
+                },
+                { signal }
+            );
+
+            playBtn.addEventListener(
+                'click',
+                (e) => {
+                    e.stopPropagation();
+                    togglePlay();
+                },
+                { signal }
+            );
+
+            core.addEventListener(
+                'click',
+                () => {
+                    if (suppressCoreClick) return;
+                    togglePlay();
+                },
+                { signal }
+            );
+
+            video.addEventListener(
+                'play',
+                () => {
+                    core.classList.add('playing');
+                    iconPlay.style.display = 'none';
+                    iconPause.style.display = 'block';
+                    resetIdle();
+                },
+                { signal }
+            );
+
+            video.addEventListener(
+                'pause',
+                () => {
+                    clearTimeout(this._idleTimer);
+                    core.classList.remove('playing');
+                    core.classList.remove('idle');
+                    iconPlay.style.display = 'block';
+                    iconPause.style.display = 'none';
+                },
+                { signal }
+            );
+
+            core.addEventListener('pointermove', resetIdle, { signal });
+            core.addEventListener('pointerdown', resetIdle, { signal });
+            core.addEventListener(
+                'mouseleave',
+                () => {
+                    if (!video.paused && !isDraggingProgress && !isDraggingVol) {
+                        core.classList.add('idle');
+                    }
+                },
+                { signal }
+            );
+
+            const syncDuration = () => {
+                if (Number.isFinite(video.duration) && video.duration > 0) {
+                    syncTimeUI(video.currentTime, video.duration);
+                }
+            };
+            video.addEventListener('loadedmetadata', syncDuration, { signal });
+            video.addEventListener('durationchange', syncDuration, { signal });
+
+            video.addEventListener(
+                'timeupdate',
+                () => {
+                    if (isDraggingProgress || !Number.isFinite(video.duration) || video.duration <= 0) return;
+                    syncTimeUI(video.currentTime, video.duration);
+                },
+                { signal }
+            );
+
+            video.addEventListener(
+                'progress',
+                () => {
+                    if (video.buffered.length > 0 && Number.isFinite(video.duration) && video.duration > 0) {
+                        const bufferedEnd = video.buffered.end(video.buffered.length - 1);
+                        loadedBar.style.width = Math.min((bufferedEnd / video.duration) * 100, 100) + '%';
+                    }
+                },
+                { signal }
+            );
+
+            video.addEventListener(
+                'ended',
+                () => {
+                    if (!video.loop) {
+                        clearTimeout(this._idleTimer);
+                        syncTimeUI(0, video.duration || 0);
+                        core.classList.remove('playing');
+                        core.classList.remove('idle');
+                        iconPlay.style.display = 'block';
+                        iconPause.style.display = 'none';
+                    }
+                },
+                { signal }
+            );
+
+            const calcProgressPct = (e) => {
+                const rect = barWrap.getBoundingClientRect();
+                if (rect.width <= 0) return 0;
+                return Math.max(0, Math.min((e.clientX - rect.left) / rect.width, 1));
+            };
+
+            barWrap.addEventListener(
+                'pointerdown',
+                (e) => {
+                    if (e.pointerType === 'mouse' && e.button !== 0) return;
+                    if (!Number.isFinite(video.duration) || video.duration <= 0) return;
+                    e.stopPropagation();
+                    e.preventDefault();
+                    isDraggingProgress = true;
+                    clearTimeout(this._idleTimer);
+                    core.classList.remove('idle');
+                    barWrap.classList.add('dragging');
+                    dragPct = calcProgressPct(e);
+                    syncTimeUI(dragPct * video.duration, video.duration);
+                },
+                { signal }
+            );
+
+            volBtn.addEventListener(
+                'click',
+                (e) => {
+                    e.stopPropagation();
+                    if (video.muted || video.volume === 0) {
+                        video.muted = false;
+                        video.volume = lastVolume > 0 ? lastVolume : 0.8;
+                        updateVolUI(video.volume);
+                    } else {
+                        lastVolume = video.volume;
+                        video.muted = true;
+                        updateVolUI(0);
+                    }
+                },
+                { signal }
+            );
+
             const setVolume = (e) => {
                 const rect = volSlider.getBoundingClientRect();
-                const clickX = Math.max(0, Math.min(e.clientX - rect.left, rect.width));
-                const vol = Math.max(0, Math.min(clickX / rect.width, 1));
+                if (rect.width <= 0) return;
+                const vol = Math.max(0, Math.min((e.clientX - rect.left) / rect.width, 1));
                 video.muted = false;
                 video.volume = vol;
                 lastVolume = vol;
                 updateVolUI(vol);
             };
 
-            volSlider.addEventListener('mousedown', (e) => {
-                e.stopPropagation();
-                isDraggingVol = true;
-                setVolume(e);
-            });
+            volSlider.addEventListener(
+                'pointerdown',
+                (e) => {
+                    if (e.pointerType === 'mouse' && e.button !== 0) return;
+                    e.stopPropagation();
+                    e.preventDefault();
+                    isDraggingVol = true;
+                    clearTimeout(this._idleTimer);
+                    core.classList.remove('idle');
+                    volWrap.classList.add('active');
+                    setVolume(e);
+                },
+                { signal }
+            );
 
-            window.addEventListener('mousemove', (e) => {
-                if (isDraggingProgress) setProgress(e);
-                if (isDraggingVol) setVolume(e);
-            });
+            window.addEventListener(
+                'pointermove',
+                (e) => {
+                    if (isDraggingProgress && Number.isFinite(video.duration) && video.duration > 0) {
+                        dragPct = calcProgressPct(e);
+                        syncTimeUI(dragPct * video.duration, video.duration);
+                    }
+                    if (isDraggingVol) setVolume(e);
+                },
+                { signal }
+            );
 
-            window.addEventListener('mouseup', () => {
-                isDraggingProgress = false;
-                isDraggingVol = false;
-            });
-
-            cameraBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                if (!video.videoWidth) return;
-                try {
-                    const canvas = document.createElement('canvas');
-                    canvas.width = video.videoWidth;
-                    canvas.height = video.videoHeight;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-                    const a = document.createElement('a');
-                    a.href = canvas.toDataURL('image/png');
-                    a.download = `${title}_${formatTime(video.currentTime).replace(':', '-')}.png`;
-                    a.click();
-                } catch (err) {
-                    console.error('Failed to capture video frame (possibly blocked by CORS policy):', err);
+            const endDrag = (commit) => {
+                const wasDragging = isDraggingProgress || isDraggingVol;
+                if (isDraggingProgress) {
+                    isDraggingProgress = false;
+                    barWrap.classList.remove('dragging');
+                    if (commit && dragPct !== null && Number.isFinite(video.duration) && video.duration > 0) {
+                        video.currentTime = dragPct * video.duration;
+                    } else if (Number.isFinite(video.duration) && video.duration > 0) {
+                        syncTimeUI(video.currentTime, video.duration);
+                    }
+                    dragPct = null;
                 }
-            });
-
-            const toggleFullscreen = () => {
-                if (!document.fullscreenElement) {
-                    if (core.requestFullscreen) {
-                        core.requestFullscreen();
-                    } else if (core.webkitRequestFullscreen) {
-                        core.webkitRequestFullscreen();
-                    }
-                } else {
-                    if (document.exitFullscreen) {
-                        document.exitFullscreen();
-                    } else if (document.webkitExitFullscreen) {
-                        document.webkitExitFullscreen();
-                    }
+                if (isDraggingVol) {
+                    isDraggingVol = false;
+                    volWrap.classList.remove('active');
+                }
+                if (wasDragging) {
+                    suppressCoreClick = true;
+                    setTimeout(() => {
+                        suppressCoreClick = false;
+                    }, 0);
+                    if (!video.paused) resetIdle();
                 }
             };
 
-            fullBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                toggleFullscreen();
-            });
+            window.addEventListener('pointerup', () => endDrag(true), { signal });
+            window.addEventListener('pointercancel', () => endDrag(false), { signal });
 
-            video.addEventListener('dblclick', (e) => {
-                e.stopPropagation();
-                toggleFullscreen();
-            });
+            cameraBtn.addEventListener(
+                'click',
+                (e) => {
+                    e.stopPropagation();
+                    if (!video.videoWidth || !video.videoHeight) return;
+                    try {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = video.videoWidth;
+                        canvas.height = video.videoHeight;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                        const safeTitle = (this._titleAttr || 'TuKuai Video').replace(/[\\/:*?"<>|]/g, '_');
+                        const a = document.createElement('a');
+                        a.href = canvas.toDataURL('image/png');
+                        a.download = `${safeTitle}_${formatTime(video.currentTime).replace(/:/g, '-')}.png`;
+                        a.click();
+                    } catch (err) {
+                        console.error('Failed to capture video frame (possibly blocked by CORS policy):', err);
+                    }
+                },
+                { signal }
+            );
 
-            document.addEventListener('fullscreenchange', () => {
-                if (document.fullscreenElement === core) {
-                    iconFull.style.display = 'none';
-                    iconExitFull.style.display = 'block';
-                } else {
-                    iconFull.style.display = 'block';
-                    iconExitFull.style.display = 'none';
+            const toggleFullscreen = () => {
+                const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+                if (!fsEl) {
+                    if (core.requestFullscreen) {
+                        core.requestFullscreen().catch(() => {});
+                    } else if (core.webkitRequestFullscreen) {
+                        core.webkitRequestFullscreen();
+                    } else if (video.webkitEnterFullscreen) {
+                        video.webkitEnterFullscreen();
+                    }
+                } else if (document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
                 }
-            });
+            };
+
+            fullBtn.addEventListener(
+                'click',
+                (e) => {
+                    e.stopPropagation();
+                    toggleFullscreen();
+                },
+                { signal }
+            );
+
+            core.addEventListener('dblclick', toggleFullscreen, { signal });
+
+            const onFullscreenChange = () => {
+                const isFs = (document.fullscreenElement || document.webkitFullscreenElement) === core;
+                iconFull.style.display = isFs ? 'none' : 'block';
+                iconExitFull.style.display = isFs ? 'block' : 'none';
+            };
+            document.addEventListener('fullscreenchange', onFullscreenChange, { signal });
+            document.addEventListener('webkitfullscreenchange', onFullscreenChange, { signal });
         }
 
-        disconnectedCallback() {
+        _cleanup() {
+            clearTimeout(this._idleTimer);
+            this._idleTimer = null;
+            this._syncVol = null;
+            if (this._ac) {
+                this._ac.abort();
+                this._ac = null;
+            }
             const video = this.querySelector('video');
             if (video) {
                 video.pause();
-                video.src = '';
+                video.removeAttribute('src');
+                video.load();
             }
+        }
+
+        disconnectedCallback() {
+            this._cleanup();
         }
     }
 
     if (!customElements.get('tukuai-player')) {
         customElements.define('tukuai-player', TukuaiPlayerComponent);
-    }
-
-    // 4. 全局移除鼠标悬停元素的原生 title 提示
-    if (typeof document !== 'undefined') {
-        document.addEventListener(
-            'mouseover',
-            (e) => {
-                let el = e.target;
-                while (el && el !== document) {
-                    if (el.hasAttribute && el.hasAttribute('title')) {
-                        el.removeAttribute('title');
-                    }
-                    el = el.parentElement;
-                }
-            },
-            { capture: true, passive: true }
-        );
     }
 })();

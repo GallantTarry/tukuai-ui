@@ -74,7 +74,7 @@
             --pg-glow: rgba(56, 189, 248, 0.26);
         }
 
-        [data-theme="cyberpunk"] {
+        [data-theme="neon"] {
             --pg-bg: #0d0516;
             --pg-radial-1: rgba(217, 70, 239, 0.22);
             --pg-radial-2: rgba(6, 182, 212, 0.18);
@@ -215,7 +215,7 @@
             box-shadow: 0 2px 10px var(--pg-glow);
         }
 
-        .github-btn {
+        .pill-link {
             display: inline-flex;
             align-items: center;
             gap: 6px;
@@ -230,7 +230,7 @@
             transition: all 0.2s ease;
         }
 
-        .github-btn:hover {
+        .pill-link:hover {
             border-color: var(--pg-border);
             box-shadow: 0 0 16px var(--pg-glow);
         }
@@ -338,7 +338,7 @@
         .swatch-light { background: linear-gradient(135deg, #ec4899, #8b5cf6); }
         .swatch-sunset { background: linear-gradient(135deg, #f59e0b, #e11d48); }
         .swatch-ocean { background: linear-gradient(135deg, #38bdf8, #6366f1); }
-        .swatch-cyberpunk { background: linear-gradient(135deg, #d946ef, #06b6d4); }
+        .swatch-neon { background: linear-gradient(135deg, #d946ef, #06b6d4); }
 
         /* Showcase Cards */
         .card {
@@ -438,6 +438,50 @@
             margin: 4px auto;
         }
 
+        /* Live Embed Code Bar */
+        .code-bar {
+            margin-top: 14px;
+            padding: 10px 12px 10px 16px;
+            border-radius: 14px;
+            background: var(--pg-stage);
+            border: 1px solid var(--pg-border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .code-bar code {
+            font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
+            font-size: 12.5px;
+            color: var(--pg-muted);
+            white-space: nowrap;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .code-bar code::-webkit-scrollbar {
+            display: none;
+        }
+
+        .copy-btn {
+            flex-shrink: 0;
+            padding: 5px 12px;
+            border-radius: 9px;
+            border: 1px solid var(--pg-border-subtle);
+            background: var(--pg-surface);
+            color: var(--pg-text);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .copy-btn:hover {
+            border-color: var(--pg-border);
+            color: var(--pg-accent);
+        }
+
         .video-status {
             min-height: 260px;
             display: flex;
@@ -514,7 +558,8 @@
             .stage {
                 padding: 14px 10px;
             }
-            .nav-link {
+            .nav-link,
+            .npm-link {
                 display: none;
             }
         }
@@ -538,7 +583,8 @@
                 <button class="lang-btn" data-lang="zh" type="button">中文</button>
             </div>
 
-            <a class="github-btn" href="https://github.com/GallantTarry/tukuai-ui" target="_blank" rel="noopener">GitHub</a>
+            <a class="pill-link npm-link" href="https://www.npmjs.com/package/tukuai-ui" target="_blank" rel="noopener">npm</a>
+            <a class="pill-link" href="https://github.com/GallantTarry/tukuai-ui" target="_blank" rel="noopener">GitHub</a>
         </div>
     </div>
 </nav>
@@ -556,20 +602,20 @@
         </p>
 
         <div class="theme-dock" id="themeDock">
-            <button class="theme-pill active" data-mode="dark" type="button">
+            <button class="theme-pill active" data-theme="dark" type="button">
                 <span class="swatch swatch-dark"></span>Dark
             </button>
-            <button class="theme-pill" data-mode="light" type="button">
+            <button class="theme-pill" data-theme="light" type="button">
                 <span class="swatch swatch-light"></span>Light
             </button>
-            <button class="theme-pill" data-mode="sunset" type="button">
+            <button class="theme-pill" data-theme="sunset" type="button">
                 <span class="swatch swatch-sunset"></span>Sunset
             </button>
-            <button class="theme-pill" data-mode="ocean" type="button">
+            <button class="theme-pill" data-theme="ocean" type="button">
                 <span class="swatch swatch-ocean"></span>Ocean
             </button>
-            <button class="theme-pill" data-mode="cyberpunk" type="button">
-                <span class="swatch swatch-cyberpunk"></span>Cyberpunk
+            <button class="theme-pill" data-theme="neon" type="button">
+                <span class="swatch swatch-neon"></span>Neon
             </button>
         </div>
     </section>
@@ -593,6 +639,10 @@
         </div>
 
         <div class="stage" id="audioStage"></div>
+        <div class="code-bar">
+            <code id="audioSnippet"></code>
+            <button class="copy-btn" type="button" data-copy="audio" data-i18n="copy">Copy</button>
+        </div>
     </section>
 
     <!-- Video Demo -->
@@ -604,7 +654,7 @@
                     <code class="tag-chip" data-tag="tukuai-player"></code>
                 </div>
                 <p class="card-desc" data-i18n="videoSub">
-                    Features ambient neon bottom glow, 2.5s auto-hiding controls, and one-click Canvas PNG frame capture. Runs a locally generated 720p clip for CORS-free playback and screenshots.
+                    Features ambient bottom glow, 2.5s auto-hiding controls, and one-click Canvas PNG frame capture. Runs a locally generated 720p clip for CORS-free playback and screenshots.
                 </p>
             </div>
             <div>
@@ -619,11 +669,17 @@
                 <span data-i18n="videoBuilding">Generating local 720p demo clip...</span>
             </div>
         </div>
+        <div class="code-bar">
+            <code id="videoSnippet"></code>
+            <button class="copy-btn" type="button" data-copy="video" data-i18n="copy">Copy</button>
+        </div>
     </section>
 
     <footer>
         MIT License © 2026
         <a href="https://github.com/GallantTarry/tukuai-ui" target="_blank" rel="noopener">GallantTarry / tukuai-ui</a>
+        ·
+        <a href="https://www.npmjs.com/package/tukuai-ui" target="_blank" rel="noopener">npm</a>
         · v1.0.0
     </footer>
 </main>
@@ -635,12 +691,12 @@
         const LT = String.fromCharCode(60);
         const GT = String.fromCharCode(62);
 
-        // 安全注入标签名称，避免 HTML 实体被误解析为真实组件
+        // Safely populate tag badges without rendering live custom elements
         document.querySelectorAll('[data-tag]').forEach((el) => {
             el.textContent = LT + el.dataset.tag + GT;
         });
 
-        // 自动按优先级查找并加载组件脚本
+        // Resolve and load the component script by priority
         function loadComponentScript(paths, onReady, onFail) {
             if (customElements.get('tukuai-audio') && customElements.get('tukuai-player')) {
                 onReady();
@@ -663,7 +719,7 @@
             document.head.appendChild(s);
         }
 
-        // 合成 12 秒柔和环境音和弦 WAV（零网络依赖）
+        // Synthesize a 12s ambient chord WAV completely offline
         function createAmbientWavUrl() {
             const sampleRate = 22050;
             const duration = 12;
@@ -721,7 +777,7 @@
             return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
         }
 
-        // 离屏 Canvas 实时合成 5 秒 720p 流光演示视频（无跨域问题，可直接截帧）
+        // Synthesize a 5s local demo clip on offscreen Canvas (CORS-free for frame capture)
         function createDemoVideoUrl() {
             return new Promise((resolve) => {
                 if (typeof MediaRecorder === 'undefined' || !HTMLCanvasElement.prototype.captureStream) {
@@ -905,12 +961,14 @@
                 audioSub: 'Plays a built-in synthesized ambient track completely offline. Hover the speaker icon for the vertical volume slider, or load any local audio file.',
                 pickAudio: 'Load Local Audio',
                 videoHeading: 'Video Player',
-                videoSub: 'Features ambient neon bottom glow, 2.5s auto-hiding controls, and one-click Canvas PNG frame capture. Runs a locally generated 720p clip for CORS-free playback and screenshots.',
+                videoSub: 'Features ambient bottom glow, 2.5s auto-hiding controls, and one-click Canvas PNG frame capture. Runs a locally generated 720p clip for CORS-free playback and screenshots.',
                 pickVideo: 'Load Local Video',
                 videoBuilding: 'Generating local 720p demo clip...',
                 videoFallback: 'In-browser video synthesis is unavailable here. Click "Load Local Video" above to test playback.',
                 localLoaded: 'Loaded local media',
-                scriptMissing: 'Could not find tukuai-ui.min.js. Place it in ./dist/ or next to index.html.'
+                copy: 'Copy',
+                copied: 'Snippet copied',
+                scriptMissing: 'Could not find tukuai-ui.min.js. Place it next to index.html or in ./dist/.'
             },
             zh: {
                 navAudio: '音频组件',
@@ -922,12 +980,14 @@
                 audioSub: '内置离线合成环境音和弦，点击封面即可播放；悬停音量图标体验纵向滑槽，或导入本地音频文件试播。',
                 pickAudio: '选择本地音频',
                 videoHeading: '视频播放器',
-                videoSub: '支持底部霓虹微光、2.5 秒闲置自动隐藏控制栏与一键 Canvas PNG 截帧。页面内置本地生成的 720p 演示片段，免外链零跨域。',
+                videoSub: '支持底部微光、2.5 秒闲置自动隐藏控制栏与一键 Canvas PNG 截帧。页面内置本地生成的 720p 演示片段，免外链零跨域。',
                 pickVideo: '选择本地视频',
                 videoBuilding: '正在本地生成 720p 演示视频片段...',
                 videoFallback: '当前浏览器不支持离线合成视频，请点击上方「选择本地视频」导入任意 MP4/WebM 测试。',
                 localLoaded: '已载入本地媒体',
-                scriptMissing: '未找到 tukuai-ui.min.js，请确认文件位于 ./dist/ 目录或与 index.html 同级。'
+                copy: '复制',
+                copied: '代码已复制',
+                scriptMissing: '未找到 tukuai-ui.min.js，请确认文件与 index.html 同级或位于 ./dist/ 目录。'
             }
         };
 
@@ -936,12 +996,12 @@
             light: makeCoverSvg('#ec4899', '#8b5cf6', '#06b6d4', '✿'),
             sunset: makeCoverSvg('#f59e0b', '#ea580c', '#e11d48', '☀'),
             ocean: makeCoverSvg('#38bdf8', '#0ea5e9', '#6366f1', '≈'),
-            cyberpunk: makeCoverSvg('#d946ef', '#8b5cf6', '#06b6d4', '⚡')
+            neon: makeCoverSvg('#d946ef', '#8b5cf6', '#06b6d4', '⚡')
         };
 
         const state = {
             lang: 'en',
-            mode: 'dark',
+            theme: 'dark',
             audioUrl: createAmbientWavUrl(),
             audioName: 'Ambient Glass Chords',
             audioArtist: 'TuKuai-UI Synth Demo',
@@ -953,6 +1013,8 @@
 
         const audioStage = document.getElementById('audioStage');
         const videoStage = document.getElementById('videoStage');
+        const audioSnippetEl = document.getElementById('audioSnippet');
+        const videoSnippetEl = document.getElementById('videoSnippet');
         const toastEl = document.getElementById('toast');
 
         let toastTimer = null;
@@ -962,6 +1024,41 @@
             clearTimeout(toastTimer);
             toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
         }
+
+        function updateSnippets() {
+            audioSnippetEl.textContent =
+                LT + 'tukuai-audio theme="' + state.theme + '" url="./music.mp3" name="For River" artist="Kan Gao" loop' + GT +
+                LT + '/tukuai-audio' + GT;
+            videoSnippetEl.textContent =
+                LT + 'tukuai-player theme="' + state.theme + '" url="./demo.mp4" title="Demo Clip" loop' + GT +
+                LT + '/tukuai-player' + GT;
+        }
+
+        function copyText(text) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+            }
+            fallbackCopy(text);
+            return Promise.resolve();
+        }
+
+        function fallbackCopy(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch {}
+            document.body.removeChild(ta);
+        }
+
+        document.querySelectorAll('[data-copy]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const target = btn.dataset.copy === 'audio' ? audioSnippetEl : videoSnippetEl;
+                copyText(target.textContent).then(() => showToast(i18n[state.lang].copied));
+            });
+        });
 
         function applyLang(lang) {
             state.lang = lang;
@@ -979,90 +1076,104 @@
             btn.addEventListener('click', () => applyLang(btn.dataset.lang));
         });
 
-        function mountAudioDemo() {
-            audioStage.innerHTML = '';
-            const el = document.createElement('tukuai-audio');
-            el.setAttribute('mode', state.mode);
-            el.setAttribute('url', state.audioUrl);
-            el.setAttribute('name', state.audioName);
-            el.setAttribute('artist', state.audioArtist);
-            el.setAttribute('cover', state.audioCover);
-            el.setAttribute('loop', '');
-            audioStage.appendChild(el);
+        function mountOrUpdateAudio() {
+            let el = audioStage.querySelector('tukuai-audio');
+            if (!el) {
+                audioStage.innerHTML = '';
+                el = document.createElement('tukuai-audio');
+                el.setAttribute('theme', state.theme);
+                el.setAttribute('url', state.audioUrl);
+                el.setAttribute('name', state.audioName);
+                el.setAttribute('artist', state.audioArtist);
+                el.setAttribute('cover', state.audioCover);
+                el.setAttribute('loop', '');
+                audioStage.appendChild(el);
+            } else {
+                el.setAttribute('theme', state.theme);
+                el.setAttribute('url', state.audioUrl);
+                el.setAttribute('name', state.audioName);
+                el.setAttribute('artist', state.audioArtist);
+                el.setAttribute('cover', state.audioCover);
+            }
         }
 
-        function mountVideoDemo() {
-            videoStage.innerHTML = '';
+        function attachWebmDurationFix(el) {
+            // Fix Chrome MediaRecorder WebM reporting Infinity duration
+            const video = el.querySelector('video');
+            if (!video) return;
+            const fixDuration = () => {
+                if (!Number.isFinite(video.duration)) {
+                    const onResolved = () => {
+                        if (Number.isFinite(video.duration)) {
+                            video.removeEventListener('timeupdate', onResolved);
+                            video.currentTime = 0;
+                        }
+                    };
+                    video.addEventListener('timeupdate', onResolved);
+                    video.currentTime = 1e6;
+                }
+            };
+            video.addEventListener('loadedmetadata', fixDuration, { once: true });
+        }
+
+        function mountOrUpdateVideo(isSynthesized) {
             if (!state.videoUrl) {
+                videoStage.innerHTML = '';
                 const box = document.createElement('div');
                 box.className = 'video-status';
+                box.dataset.i18n = 'videoFallback';
                 box.textContent = i18n[state.lang].videoFallback;
                 videoStage.appendChild(box);
                 return;
             }
 
-            const el = document.createElement('tukuai-player');
-            el.setAttribute('mode', state.mode);
-            el.setAttribute('url', state.videoUrl);
-            el.setAttribute('title', state.videoTitle);
-            el.setAttribute('pic', state.videoPic);
-            el.setAttribute('loop', '');
-            videoStage.appendChild(el);
-
-            // 修复 Chrome MediaRecorder 生成 WebM 时 duration 为 Infinity 的问题，并复位进度条
-            const video = el.querySelector('video');
-            const playedBar = el.querySelector('.tk-v-played');
-            const timeLabel = el.querySelector('.tk-v-time');
-            if (video) {
-                const fixDuration = () => {
-                    if (!Number.isFinite(video.duration)) {
-                        const onResolved = () => {
-                            if (Number.isFinite(video.duration)) {
-                                video.removeEventListener('timeupdate', onResolved);
-                                video.currentTime = 0;
-                                if (playedBar) playedBar.style.width = '0%';
-                                if (timeLabel) {
-                                    const m = Math.floor(video.duration / 60).toString().padStart(2, '0');
-                                    const s = Math.floor(video.duration % 60).toString().padStart(2, '0');
-                                    timeLabel.textContent = '00:00 / ' + m + ':' + s;
-                                }
-                            }
-                        };
-                        video.addEventListener('timeupdate', onResolved);
-                        video.currentTime = 1e6;
-                    }
-                };
-                video.addEventListener('loadedmetadata', fixDuration, { once: true });
+            let el = videoStage.querySelector('tukuai-player');
+            if (!el) {
+                videoStage.innerHTML = '';
+                el = document.createElement('tukuai-player');
+                el.setAttribute('theme', state.theme);
+                el.setAttribute('url', state.videoUrl);
+                el.setAttribute('title', state.videoTitle);
+                el.setAttribute('pic', state.videoPic);
+                el.setAttribute('loop', '');
+                videoStage.appendChild(el);
+            } else {
+                el.setAttribute('theme', state.theme);
+                el.setAttribute('title', state.videoTitle);
+                el.setAttribute('url', state.videoUrl);
             }
+
+            if (isSynthesized) attachWebmDurationFix(el);
         }
 
-        function setTheme(mode) {
-            state.mode = mode;
-            document.documentElement.setAttribute('data-theme', mode);
+        function setTheme(theme) {
+            state.theme = theme;
+            document.documentElement.setAttribute('data-theme', theme);
             document.querySelectorAll('.theme-pill').forEach((btn) => {
-                btn.classList.toggle('active', btn.dataset.mode === mode);
+                btn.classList.toggle('active', btn.dataset.theme === theme);
             });
 
             const liveAudio = audioStage.querySelector('tukuai-audio');
             if (liveAudio) {
-                liveAudio.setAttribute('mode', mode);
+                liveAudio.setAttribute('theme', theme);
                 if (state.audioCover.startsWith('data:image/svg+xml')) {
-                    state.audioCover = themeCovers[mode];
-                    const img = liveAudio.querySelector('.tk-pic');
-                    if (img) img.src = state.audioCover;
+                    state.audioCover = themeCovers[theme];
+                    liveAudio.setAttribute('cover', state.audioCover);
                 }
             }
 
             const liveVideo = videoStage.querySelector('tukuai-player');
-            if (liveVideo) liveVideo.setAttribute('mode', mode);
+            if (liveVideo) liveVideo.setAttribute('theme', theme);
+
+            updateSnippets();
         }
 
         document.getElementById('themeDock').addEventListener('click', (e) => {
             const pill = e.target.closest('.theme-pill');
-            if (pill) setTheme(pill.dataset.mode);
+            if (pill) setTheme(pill.dataset.theme);
         });
 
-        // 本地音视频导入
+        // Local audio & video file picker with object URL cleanup
         const localAudioInput = document.getElementById('localAudioInput');
         const localVideoInput = document.getElementById('localVideoInput');
         document.getElementById('pickAudioBtn').addEventListener('click', () => localAudioInput.click());
@@ -1070,33 +1181,40 @@
 
         localAudioInput.addEventListener('change', (e) => {
             const file = e.target.files[0];
+            e.target.value = '';
             if (!file) return;
+            if (state.audioUrl.startsWith('blob:')) URL.revokeObjectURL(state.audioUrl);
             state.audioUrl = URL.createObjectURL(file);
             state.audioName = file.name.replace(/\.[^/.]+$/, '');
             state.audioArtist = 'Local Audio File';
-            mountAudioDemo();
+            mountOrUpdateAudio();
             showToast(i18n[state.lang].localLoaded + ': ' + file.name);
         });
 
         localVideoInput.addEventListener('change', (e) => {
             const file = e.target.files[0];
+            e.target.value = '';
             if (!file) return;
+            if (state.videoUrl.startsWith('blob:')) URL.revokeObjectURL(state.videoUrl);
             state.videoUrl = URL.createObjectURL(file);
             state.videoTitle = file.name.replace(/\.[^/.]+$/, '');
-            mountVideoDemo();
+            mountOrUpdateVideo(false);
             showToast(i18n[state.lang].localLoaded + ': ' + file.name);
         });
 
         applyLang('en');
+        updateSnippets();
 
         loadComponentScript(
-            ['./dist/tukuai-ui.min.js', './tukuai-ui.min.js', './tukuai-ui.js'],
+            ['./tukuai-ui.min.js', './tukuai-ui.js', './dist/tukuai-ui.min.js'],
             () => {
-                mountAudioDemo();
+                mountOrUpdateAudio();
                 createDemoVideoUrl().then((url) => {
                     if (!state.videoUrl) {
                         state.videoUrl = url;
-                        mountVideoDemo();
+                        mountOrUpdateVideo(true);
+                    } else if (url) {
+                        URL.revokeObjectURL(url);
                     }
                 });
             },
