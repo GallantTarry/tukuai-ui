@@ -1,6 +1,6 @@
 {
   "name": "tukuai-ui",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Zero-dependency glassmorphism Audio & Video Web Components (<tukuai-audio> and <tukuai-player>) with 5 built-in themes.",
   "main": "./tukuai-ui.js",
   "types": "./tukuai-ui.d.ts",
@@ -25,7 +25,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "npx --yes esbuild tukuai-ui.js --minify --outfile=tukuai-ui.min.js"
+    "build": "node build.mjs"
   },
   "repository": {
     "type": "git",

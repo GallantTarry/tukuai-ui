@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TuKuai-UI v1.0.0 — Glassmorphic Audio & Video Web Components</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>" />
+    <title>TuKuai-UI v1.0.1 — Glassmorphic Audio & Video Web Components</title>
     <style>
         :root,
         [data-theme="dark"] {
@@ -571,7 +572,7 @@
         <a class="brand" href="#">
             <span class="brand-dot"></span>
             <span>TuKuai-UI</span>
-            <span class="version-badge">v1.0.0</span>
+            <span class="version-badge">v1.0.1</span>
         </a>
 
         <div class="nav-right">
@@ -654,7 +655,7 @@
                     <code class="tag-chip" data-tag="tukuai-player"></code>
                 </div>
                 <p class="card-desc" data-i18n="videoSub">
-                    Features ambient bottom glow, 2.5s auto-hiding controls, and one-click Canvas PNG frame capture. Runs a locally generated 720p clip for CORS-free playback and screenshots.
+                    Features ambient bottom glow, 2.5s auto-hiding controls, and one-click Canvas PNG frame capture. Runs a locally generated demo clip for CORS-free playback and screenshots.
                 </p>
             </div>
             <div>
@@ -666,7 +667,7 @@
         <div class="stage" id="videoStage">
             <div class="video-status">
                 <div class="spinner"></div>
-                <span data-i18n="videoBuilding">Generating local 720p demo clip...</span>
+                <span data-i18n="videoBuilding">Generating local demo clip...</span>
             </div>
         </div>
         <div class="code-bar">
@@ -680,7 +681,7 @@
         <a href="https://github.com/GallantTarry/tukuai-ui" target="_blank" rel="noopener">GallantTarry / tukuai-ui</a>
         ·
         <a href="https://www.npmjs.com/package/tukuai-ui" target="_blank" rel="noopener">npm</a>
-        · v1.0.0
+        · v1.0.1
     </footer>
 </main>
 
@@ -944,7 +945,7 @@
                 'TuKuai-UI Player' +
                 LT + '/text' + GT +
                 LT + 'text x="50%" y="56%" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="18"' + GT +
-                'Offline 720p Demo Clip · Click Play or Capture Frame' +
+                'Offline Demo Clip · Click Play or Capture Frame' +
                 LT + '/text' + GT +
                 LT + '/svg' + GT;
             return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
@@ -961,9 +962,9 @@
                 audioSub: 'Plays a built-in synthesized ambient track completely offline. Hover the speaker icon for the vertical volume slider, or load any local audio file.',
                 pickAudio: 'Load Local Audio',
                 videoHeading: 'Video Player',
-                videoSub: 'Features ambient bottom glow, 2.5s auto-hiding controls, and one-click Canvas PNG frame capture. Runs a locally generated 720p clip for CORS-free playback and screenshots.',
+                videoSub: 'Features ambient bottom glow, 2.5s auto-hiding controls, and one-click Canvas PNG frame capture. Runs a locally generated demo clip for CORS-free playback and screenshots.',
                 pickVideo: 'Load Local Video',
-                videoBuilding: 'Generating local 720p demo clip...',
+                videoBuilding: 'Generating local demo clip...',
                 videoFallback: 'In-browser video synthesis is unavailable here. Click "Load Local Video" above to test playback.',
                 localLoaded: 'Loaded local media',
                 copy: 'Copy',
@@ -980,9 +981,9 @@
                 audioSub: '内置离线合成环境音和弦，点击封面即可播放；悬停音量图标体验纵向滑槽，或导入本地音频文件试播。',
                 pickAudio: '选择本地音频',
                 videoHeading: '视频播放器',
-                videoSub: '支持底部微光、2.5 秒闲置自动隐藏控制栏与一键 Canvas PNG 截帧。页面内置本地生成的 720p 演示片段，免外链零跨域。',
+                videoSub: '支持底部微光、2.5 秒闲置自动隐藏控制栏与一键 Canvas PNG 截帧。页面内置本地生成的演示片段，免外链零跨域。',
                 pickVideo: '选择本地视频',
-                videoBuilding: '正在本地生成 720p 演示视频片段...',
+                videoBuilding: '正在本地生成演示视频片段...',
                 videoFallback: '当前浏览器不支持离线合成视频，请点击上方「选择本地视频」导入任意 MP4/WebM 测试。',
                 localLoaded: '已载入本地媒体',
                 copy: '复制',
@@ -1113,7 +1114,8 @@
                     video.currentTime = 1e6;
                 }
             };
-            video.addEventListener('loadedmetadata', fixDuration, { once: true });
+            if (video.readyState >= 1) fixDuration();
+            else video.addEventListener('loadedmetadata', fixDuration, { once: true });
         }
 
         function mountOrUpdateVideo(isSynthesized) {
@@ -1134,12 +1136,14 @@
                 el.setAttribute('theme', state.theme);
                 el.setAttribute('url', state.videoUrl);
                 el.setAttribute('title', state.videoTitle);
-                el.setAttribute('pic', state.videoPic);
+                if (isSynthesized && state.videoPic) el.setAttribute('pic', state.videoPic);
                 el.setAttribute('loop', '');
                 videoStage.appendChild(el);
             } else {
                 el.setAttribute('theme', state.theme);
                 el.setAttribute('title', state.videoTitle);
+                if (isSynthesized && state.videoPic) el.setAttribute('pic', state.videoPic);
+                else el.removeAttribute('pic');
                 el.setAttribute('url', state.videoUrl);
             }
 
